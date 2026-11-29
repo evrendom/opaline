@@ -15,7 +15,7 @@ A raw `<button>` in a screen is an error.
 
 `src/app/ui/button.tsx`. Use it for every action and toggle.
 
-Variants: `primary`, `secondary`, `danger` and `link`. Nothing else exists:
+Variants: `primary`, `pill`, `secondary`, `danger` and `link`. Nothing else exists:
 `default`, `outline`, `ghost`, `quiet`, `destructive` and `toolbar` are
 gone, and an unlisted variant is a type error.
 
@@ -23,8 +23,11 @@ gone, and an unlisted variant is a type error.
   Retry, Copy, row actions, close and remove icons, and toggles.
 - `primary` is the screen's single main action: Save, Connect, Apply, Sign in,
   Create. **One per view**: two primaries means the screen has no hierarchy.
-  It's also the toolbar's pills (date range, Sorted by, Filter), with
-  `aria-pressed`, `data-active` or `data-popup-open` for their states.
+  It's a solid fill in the inverse of the page (near-black in light,
+  near-white in dark), so it reads on the canvas and on a card alike.
+- `pill` is a toolbar's pill (date range, Sorted by, Filter), a pager's
+  arrows and a pressed toggle: a card pill with `aria-pressed`, `data-active`
+  or `data-popup-open` for its states.
 - `danger` is for destructive or hard-to-undo actions only: Delete, Disconnect,
   Revoke.
 - `link` is for an action inside a sentence ("Couldn't load. Try again"),
@@ -34,7 +37,8 @@ gone, and an unlisted variant is a type error.
 Which variant?
  ├── Is it destructive, or hard to undo? → variant="danger"
  ├── Is it inside a sentence? → variant="link" size="inline"
- ├── Is it the one main action of this view, or a toolbar pill? → variant="primary"
+ ├── Is it the one main action of this view? → variant="primary"
+ ├── Is it a toolbar pill, a pager arrow or a pressed toggle? → variant="pill"
  └── Default → leave variant off (secondary)
 ```
 

@@ -517,11 +517,7 @@ function QuestionTest({
 											<Button
 												key={String(yes)}
 												size="sm"
-												variant={
-													verdicts[verdictKey(run)] === yes
-														? "primary"
-														: "primary"
-												}
+												variant="pill"
 												aria-pressed={verdicts[verdictKey(run)] === yes}
 												onClick={() =>
 													setVerdicts({ ...verdicts, [verdictKey(run)]: yes })

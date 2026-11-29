@@ -172,7 +172,7 @@ export function SessionsOverviewFiltersMenu({
 				aria-label={triggerLabel}
 				title={triggerLabel}
 				data-active={activeFilterCount > 0 || undefined}
-				render={<Button variant="primary" size={iconOnly ? "icon" : "md"} />}
+				render={<Button variant="pill" size={iconOnly ? "icon" : "md"} />}
 			>
 				<FilterTriggerLabel
 					activeCount={activeFilterCount}

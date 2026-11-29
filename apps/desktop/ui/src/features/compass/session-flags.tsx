@@ -283,7 +283,7 @@ function SessionFlagFilter({
 		return loading ? (
 			<Button
 				type="button"
-				variant="primary"
+				variant="pill"
 				disabled
 				aria-label="Loading flags"
 				className={className}
@@ -314,7 +314,7 @@ function SessionFlagFilter({
 							? `Turns flagged ${[...menuPicks].map((kind) => MOMENT_KINDS_APPEARANCE[kind].label).join(", ")}, ${shown}`
 							: `Filter turns by flag, ${shown} flagged`
 					}
-					render={<Button variant="primary" />}
+					render={<Button variant="pill" />}
 					data-active={on || undefined}
 					className={className}
 				>

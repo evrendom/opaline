@@ -185,7 +185,7 @@ export function AnalyticsDateRangePicker({
 				render={
 					<Button
 						type="button"
-						variant="primary"
+						variant="pill"
 						data-active
 						className={triggerClassName}
 					/>

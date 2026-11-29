@@ -198,7 +198,7 @@ function SkillVersionMenu({
 		<Menu.Root>
 			<Menu.Trigger
 				aria-label={`Skill version, ${label}`}
-				render={<Button variant="primary" />}
+				render={<Button variant="pill" />}
 			>
 				<IconStack2
 					aria-hidden="true"

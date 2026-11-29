@@ -41,7 +41,7 @@ function Buttons() {
 			<Specimen
 				name="Button · primary"
 				source="app/ui/button.tsx"
-				where="The screen's main action (Save, Connect, Apply, Sign in, Create workspace) and the toolbar's pills (date range, Sorted by, Filter). One main action per view."
+				where="The screen's main action (Save, Connect, Apply, Sign in, Create workspace): a solid fill in the inverse of the page. One main action per view."
 			>
 				<State label="md">
 					<Button variant="primary">Save</Button>
@@ -69,26 +69,32 @@ function Buttons() {
 						Open on GitHub
 					</Button>
 				</State>
-				<State label="pill, data-active (a range is set)">
-					<Button variant="primary" data-active="">
+			</Specimen>
+			<Specimen
+				name="Button · pill"
+				source="app/ui/button.tsx"
+				where="The toolbar's pills (date range, Sorted by, Filter), pagers and toggles: a card pill that lifts when pressed, active or open."
+			>
+				<State label="data-active (a range is set)">
+					<Button variant="pill" data-active="">
 						<IconCalendar />
 						Aug 24 - Aug 31, 2026 · Daily
 					</Button>
 				</State>
-				<State label="pill, open (data-popup-open)">
-					<Button variant="primary" data-popup-open="">
+				<State label="open (data-popup-open)">
+					<Button variant="pill" data-popup-open="">
 						<IconAdjustmentsHorizontal />
 						Filter
 					</Button>
 				</State>
-				<State label="pill, aria-pressed (focused day)">
-					<Button variant="primary" aria-pressed>
+				<State label="aria-pressed (focused day)">
+					<Button variant="pill" aria-pressed>
 						Aug 24
 						<IconX />
 					</Button>
 				</State>
 				<State label="icon (pager, enabled side)">
-					<Button variant="primary" size="icon" aria-label="Next page">
+					<Button variant="pill" size="icon" aria-label="Next page">
 						<IconChevronRight />
 					</Button>
 				</State>

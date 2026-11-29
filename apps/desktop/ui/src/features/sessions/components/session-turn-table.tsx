@@ -228,7 +228,7 @@ function SessionTurnTableViewedRowsButton({
 	return (
 		<Button
 			type="button"
-			variant="primary"
+			variant="pill"
 			size="icon-sm"
 			aria-hidden={direction === undefined}
 			aria-label={

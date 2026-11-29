@@ -296,7 +296,7 @@ export function ToggleChip({
 }) {
 	return (
 		<Button
-			variant={active ? "danger" : "primary"}
+			variant={active ? "danger" : "pill"}
 			aria-pressed={active}
 			onClick={onClick}
 		>
@@ -419,7 +419,7 @@ export function PaginationFooter({
 			)}
 			<div className="ml-s flex items-center gap-xs">
 				<Button
-					variant={page === 0 || isFetching ? "secondary" : "primary"}
+					variant={page === 0 || isFetching ? "secondary" : "pill"}
 					size="icon"
 					aria-label="Previous page"
 					disabled={page === 0 || isFetching}
@@ -428,9 +428,7 @@ export function PaginationFooter({
 					<IconChevronLeft />
 				</Button>
 				<Button
-					variant={
-						page + 1 >= totalPages || isFetching ? "secondary" : "primary"
-					}
+					variant={page + 1 >= totalPages || isFetching ? "secondary" : "pill"}
 					size="icon"
 					aria-label="Next page"
 					disabled={page + 1 >= totalPages || isFetching}
