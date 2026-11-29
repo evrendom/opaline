@@ -4,9 +4,10 @@ import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
-// The one button. Four variants and nothing else: an unlisted variant is a
+// The one button. Five variants and nothing else: an unlisted variant is a
 // type error, not an option. `secondary` is the default; `primary` is named
-// on purpose, once per view, for the screen's main action. Navigation is a
+// on purpose, once per view, for the screen's main action; `pill` is a
+// toolbar's pill (date range, Sorted by, Filter). Navigation is a
 // <Link>, not a button. An invalid button takes the error edge inside an
 // error-line ring; keyboard focus is the system's one mark, `focus-outline`.
 const buttonVariants = cva(
@@ -14,13 +15,16 @@ const buttonVariants = cva(
 	{
 		variants: {
 			variant: {
-				// The screen's main action, and the toolbar's pills: a card pill on
-				// the card shadow. Pressed, active (`data-active`, e.g. filters
-				// applied) or open lifts it onto the raised shadow. Its hover and
-				// open fill is opaque (field), so a pill over a chart or an image
-				// never turns see-through.
+				// The screen's main action: a solid fill in the inverse of the page,
+				// near-black in light and near-white in dark, so it reads on the
+				// canvas and on a card alike. No shadow: the fill is the contrast.
 				primary:
-					"bg-surface text-ink shadow-card hover:bg-field aria-expanded:bg-field data-popup-open:bg-field aria-pressed:shadow-raised data-active:shadow-raised [&_svg:not([class*='text-'])]:text-ink-3",
+					"bg-primary text-primary-fg hover:bg-primary-hover active:bg-primary-hover aria-expanded:bg-primary-hover data-popup-open:bg-primary-hover",
+				// The toolbar's pills: a card pill on the card shadow. Pressed,
+				// active (`data-active`, e.g. filters applied) or open lifts it onto
+				// the raised shadow. Its hover and open fill is opaque (field), so a
+				// pill over a chart or an image never turns see-through.
+				pill: "bg-surface text-ink shadow-card hover:bg-field aria-expanded:bg-field data-popup-open:bg-field aria-pressed:shadow-raised data-active:shadow-raised [&_svg:not([class*='text-'])]:text-ink-3",
 				// Everything else: Cancel, row actions, icon-only buttons. Plain text
 				// on a clear 1px edge, a field fill on hover, grey icons.
 				secondary:

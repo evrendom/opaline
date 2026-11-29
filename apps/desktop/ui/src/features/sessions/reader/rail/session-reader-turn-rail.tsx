@@ -327,7 +327,7 @@ export const TurnRailList = memo(function TurnRailList({
 						session={0}
 						transition={false}
 						className={cn(
-							"z-0 corner-s bg-surface corner-squircle squircle:corner-l",
+							"z-0 corner-s bg-field corner-squircle squircle:corner-l",
 							"shadow-raised",
 						)}
 					/>

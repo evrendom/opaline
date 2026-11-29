@@ -102,7 +102,7 @@ export function JumpPill({
 			)}
 		>
 			<Button
-				variant="primary"
+				variant="pill"
 				type="button"
 				aria-hidden={where ? undefined : true}
 				aria-label={label}

@@ -5,7 +5,10 @@ import type {
 import { useCallback, useMemo, useState } from "react";
 import { useMountEffect } from "@/app/hooks/useMountEffect";
 import { Bone, Reveal } from "@/app/ui/bones";
-import { TraceAttempts } from "@/features/compass/compass-trace-attempts";
+import {
+	TRACE_OVERHANG,
+	TraceAttempts,
+} from "@/features/compass/compass-trace-attempts";
 import { useSessionReaderBodies } from "../detail/use-session-reader-bodies";
 import { mcpTool } from "../model/session-reader-mcp-tool";
 import {
@@ -178,7 +181,11 @@ export function SetupRunTrace({
 		>
 			{() =>
 				waterfall ? (
-					<div ref={attachPane} className="pb-xxxl pl-xxxl">
+					<div
+						ref={attachPane}
+						className="pb-xxxl"
+						style={{ paddingLeft: TRACE_OVERHANG }}
+					>
 						<TraceAttempts
 							lanesSlot={null}
 							model={waterfall.model}

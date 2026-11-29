@@ -69,7 +69,7 @@ export function SessionsOverviewPager({
 					disabled={!canPrevious}
 					onClick={() => onPage(page - 1)}
 					size="icon-sm"
-					variant={canPrevious ? "primary" : "secondary"}
+					variant={canPrevious ? "pill" : "secondary"}
 				>
 					<IconChevronLeft />
 				</Button>
@@ -78,7 +78,7 @@ export function SessionsOverviewPager({
 					disabled={!canNext}
 					onClick={() => onPage(page + 1)}
 					size="icon-sm"
-					variant={canNext ? "primary" : "secondary"}
+					variant={canNext ? "pill" : "secondary"}
 				>
 					<IconChevronRight />
 				</Button>
