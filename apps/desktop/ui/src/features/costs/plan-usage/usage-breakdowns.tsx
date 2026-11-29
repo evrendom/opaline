@@ -59,24 +59,50 @@ const SAMPLE_ROWS: readonly Row[] = [
 	{ id: "c", label: "Sample", icon: null, points: 9 },
 ];
 
+/**
+ * How many of the window's limits fit in the shown range. A share is summed
+ * over the whole range, so over four weeks a session can use more than one
+ * weekly limit: dividing by this keeps every row a share of the limit the
+ * range actually had (never over 100%).
+ */
+export function limitsInRange(
+	windowMinutes: number | null | undefined,
+	from: string | undefined,
+	to: string | undefined,
+): number {
+	if (!windowMinutes || !from || !to) return 1;
+	const span = Date.parse(to) - Date.parse(from);
+	if (!(span > 0)) return 1;
+	return Math.max(1, span / (windowMinutes * 60_000));
+}
+
 export function UsageBreakdowns({
 	pending,
 	window,
 	titles,
+	from,
+	to,
 }: {
 	pending: boolean;
 	window: UsageWindow | null;
 	titles: Readonly<Record<string, string>>;
+	from?: string;
+	to?: string;
 }) {
 	const shellPath = useShellRoutePath();
-	const heading = window
-		? `Of ${window.label.toLowerCase()} limit`
-		: "Of the limit";
+	const limits = limitsInRange(window?.windowMinutes, from, to);
+	const share = (points: number) => points / limits;
+	const label = window?.label.toLowerCase();
+	const heading = !label
+		? "Of the limit"
+		: limits > 1
+			? `Of ${label} limits in range`
+			: `Of ${label} limit`;
 	const sessions: Row[] = (window?.sessions ?? []).map((session) => ({
 		id: session.sessionId,
 		label: titles[session.sessionId] ?? session.sessionId.slice(0, 8),
 		icon: <IconMessages size={14} className="shrink-0" />,
-		points: session.points,
+		points: share(session.points),
 		href: shellPath(appRoutes.sessionDetail(session.sessionId)),
 	}));
 	if (window && window.otherPoints > 0)
@@ -84,7 +110,7 @@ export function UsageBreakdowns({
 			id: "other",
 			label: "Not from this Mac",
 			icon: <IconDevices size={14} className="shrink-0" />,
-			points: window.otherPoints,
+			points: share(window.otherPoints),
 			muted: true,
 		});
 	return (
@@ -103,7 +129,7 @@ export function UsageBreakdowns({
 					id: entry.id || "none",
 					label: repositoryLabel(entry.id),
 					icon: <IconGitBranch size={14} className="shrink-0" />,
-					points: entry.points,
+					points: share(entry.points),
 				}))}
 			/>
 			<UsageBreakdown
@@ -114,7 +140,7 @@ export function UsageBreakdowns({
 					id: entry.id,
 					label: costLabel("models", entry.id),
 					icon: <ModelIcon id={entry.id} />,
-					points: entry.points,
+					points: share(entry.points),
 				}))}
 			/>
 		</>
