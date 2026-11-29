@@ -195,7 +195,7 @@ export function AnalyticsDateRangePicker({
 		return (
 			<Button
 				type="button"
-				variant="primary"
+				variant="pill"
 				data-active
 				aria-disabled="true"
 				data-read-only=""
