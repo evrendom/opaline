@@ -135,6 +135,8 @@ export function useUsageTab(
 					pending={pending || query.isPending}
 					window={window}
 					titles={query.data?.titles ?? {}}
+					from={query.data?.from}
+					to={query.data?.to}
 				/>
 			),
 			chart: (dots, pending) => (
