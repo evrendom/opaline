@@ -321,6 +321,12 @@ const AttemptWaterfall = memo(function AttemptWaterfall({
 const AVATAR_COLUMN = "2.25rem";
 const STEP_ROW_INDENT_PX = 12;
 const STEP_CHIP_HALF_NARROWER_PX = 3;
+// A step row's highlight starts this far left of the trace's text column:
+// the avatar column, and a few pixels more, so each row's icon chip centres
+// under the avatars. A host that clips (a scroll column) pads by it, or the
+// picked row's highlight is cut off at its left edge.
+const STEP_ROW_BLEED = `${STEP_ROW_INDENT_PX - STEP_CHIP_HALF_NARROWER_PX}px`;
+export const TRACE_OVERHANG = `calc(${AVATAR_COLUMN} + ${STEP_ROW_BLEED})`;
 
 function AttemptSteps({
 	endMs,
@@ -358,7 +364,7 @@ function AttemptSteps({
 				{
 					"--rails-above": rails.above,
 					"--rails-below": rails.below,
-					marginLeft: `calc(-1 * (${AVATAR_COLUMN} + ${STEP_ROW_INDENT_PX - STEP_CHIP_HALF_NARROWER_PX}px))`,
+					marginLeft: `calc(-1 * ${TRACE_OVERHANG})`,
 				} as CSSProperties
 			}
 		>

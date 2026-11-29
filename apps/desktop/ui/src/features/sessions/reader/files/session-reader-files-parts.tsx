@@ -80,8 +80,11 @@ export function ViewToggle<View extends string>({
 	);
 }
 
+// A card is the ground for what it holds: the reader's masks (a waterfall's
+// sticky axis, a step row over its rails) paint the content background, so
+// inside a card they paint the card's surface, not the page's canvas.
 export const CARD =
-	"corner-m bg-surface shadow-card corner-squircle squircle:corner-xl";
+	"corner-m bg-surface shadow-card corner-squircle squircle:corner-xl [--dashboard-01-content-background:var(--surface)]";
 
 export function ScrollColumn({
 	children,
