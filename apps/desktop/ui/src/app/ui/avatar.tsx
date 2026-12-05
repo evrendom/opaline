@@ -3,19 +3,26 @@ import type * as React from "react";
 
 import { cn } from "@/lib/utils";
 
+const AVATAR_SIZE = {
+	md: "size-8",
+	sm: "size-6",
+	xs: "size-4",
+} as const;
+
 function Avatar({
 	className,
 	size = "md",
 	...props
 }: AvatarPrimitive.Root.Props & {
-	size?: "md" | "sm";
+	size?: keyof typeof AVATAR_SIZE;
 }) {
 	return (
 		<AvatarPrimitive.Root
 			data-slot="avatar"
 			data-size={size}
 			className={cn(
-				"group/avatar relative flex size-8 shrink-0 corner-full select-none after:absolute after:inset-0 after:corner-full after:edge-m after:border-line data-[size=sm]:size-6",
+				"group/avatar relative flex shrink-0 corner-full select-none after:absolute after:inset-0 after:corner-full after:edge-m after:border-line",
+				AVATAR_SIZE[size],
 				className,
 			)}
 			{...props}
@@ -44,7 +51,7 @@ function AvatarFallback({
 		<AvatarPrimitive.Fallback
 			data-slot="avatar-fallback"
 			className={cn(
-				"flex size-full items-center justify-center corner-full bg-field text-body-xl text-ink-3 group-data-[size=sm]/avatar:text-body-m",
+				"flex size-full items-center justify-center corner-full bg-field text-body-xl text-ink-3 group-data-[size=sm]/avatar:text-body-m group-data-[size=xs]/avatar:text-body-xxs",
 				className,
 			)}
 			{...props}
@@ -73,7 +80,7 @@ function AvatarGroupCount({
 		<div
 			data-slot="avatar-group-count"
 			className={cn(
-				"relative flex size-8 shrink-0 items-center justify-center corner-full bg-field text-body-xl text-ink-3 ring-2 ring-canvas group-has-data-[size=sm]/avatar-group:size-6 [&>svg]:size-4 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3",
+				"relative flex size-8 shrink-0 items-center justify-center corner-full bg-field text-body-xl text-ink-3 ring-2 ring-canvas group-has-data-[size=sm]/avatar-group:size-6 group-has-data-[size=sm]/avatar-group:text-body-m group-has-data-[size=xs]/avatar-group:size-4 group-has-data-[size=xs]/avatar-group:text-body-xxs [&>svg]:size-4 group-has-data-[size=sm]/avatar-group:[&>svg]:size-3 group-has-data-[size=xs]/avatar-group:[&>svg]:size-2.5",
 				className,
 			)}
 			{...props}

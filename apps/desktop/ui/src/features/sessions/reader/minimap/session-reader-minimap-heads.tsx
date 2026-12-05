@@ -9,7 +9,7 @@ import {
 	subagentX,
 } from "./session-reader-minimap-line";
 
-const HEAD_PX = 12;
+const HEAD_PX = 16;
 
 function Head({
 	children,
@@ -52,7 +52,8 @@ export function MinimapHeads({
 		(part) => part.kind === "member" || part.kind === "agent",
 	);
 	if (!railStart) return null;
-	const y = Math.max(railStart.top * scale - HEAD_PX / 2, 0);
+	const centeredY = railStart.top * scale - HEAD_PX / 2;
+	const y = focus ? Math.max(centeredY, 0) : centeredY;
 	const byLane = new Map<number, Part & { id: string }>();
 	for (const part of parts) {
 		if (part.kind !== "subagent" || !part.id) continue;
@@ -70,7 +71,7 @@ export function MinimapHeads({
 			className="pointer-events-none absolute inset-0 z-20"
 		>
 			<Head x={main.member * width} y={y}>
-				<Avatar size="sm" className="size-3">
+				<Avatar size="xs">
 					{member.imageUrl ? (
 						<AvatarImage src={member.imageUrl} alt="" />
 					) : null}
@@ -80,20 +81,16 @@ export function MinimapHeads({
 				</Avatar>
 			</Head>
 			<Head x={main.agent * width} y={y}>
-				<span className="-m-s flex scale-50">
-					<ModelAvatar loading={false} model={model} shadowless solid />
-				</span>
+				<ModelAvatar loading={false} model={model} shadowless size="sm" solid />
 			</Head>
 			{[...byLane].map(([lane, first]) => (
 				<Head key={lane} x={subagentX(lane, lanes) * width} y={y}>
-					<span className="-m-xxs flex scale-75">
-						<SubagentChip
-							ringed
-							selected={first.id === focus}
-							solid
-							subagentId={first.id}
-						/>
-					</span>
+					<SubagentChip
+						ringed
+						selected={first.id === focus}
+						solid
+						subagentId={first.id}
+					/>
 				</Head>
 			))}
 		</div>

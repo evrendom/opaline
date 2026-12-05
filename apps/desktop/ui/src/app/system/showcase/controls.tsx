@@ -417,7 +417,7 @@ function Identity() {
 			<Specimen
 				name="Avatar"
 				source="app/ui/avatar.tsx"
-				where="Members and breakdown rows, the account row, the workspace mark, session member bubbles. Screens size it with their own class; the primitive's two sizes are these."
+				where="Members and breakdown rows, the account row, the workspace mark, session member bubbles. Screens may override width/height with a size-* class; the primitive's three sizes are these."
 			>
 				<State label="default, image">
 					<Avatar>
@@ -438,6 +438,17 @@ function Identity() {
 				</State>
 				<State label="sm, initials">
 					<Avatar size="sm">
+						<AvatarFallback>M</AvatarFallback>
+					</Avatar>
+				</State>
+				<State label="xs, image">
+					<Avatar size="xs">
+						<AvatarImage src={demoPortraits[0]} alt="" />
+						<AvatarFallback>E</AvatarFallback>
+					</Avatar>
+				</State>
+				<State label="xs, initials">
+					<Avatar size="xs">
 						<AvatarFallback>M</AvatarFallback>
 					</Avatar>
 				</State>
