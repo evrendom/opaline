@@ -1937,91 +1937,96 @@ export function MetricSparkline({
 					})
 					.join(" ");
 	const path = pathOf(series);
+	const focusDots =
+		!placeholder && points.length === values?.length
+			? focus.filter((at) => at < series.length)
+			: [];
 	return (
-		<svg
+		<div
 			aria-hidden="true"
 			skullet-own=""
 			className="cost-metric-sparkline cost-metric-trend"
 			data-placeholder={placeholder || undefined}
-			viewBox="0 0 100 32"
-			preserveAspectRatio="none"
 		>
-			<defs>
-				<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-					<stop
-						offset="0%"
-						stopColor="currentColor"
-						stopOpacity={placeholder ? 0.03 : 0.4}
-					/>
-					<stop
-						offset="100%"
-						stopColor="currentColor"
-						stopOpacity={placeholder ? 0 : 0.1}
-					/>
-				</linearGradient>
-			</defs>
-			<path
-				data-sparkline-fill=""
-				d={`${path} L100 32 L0 32 Z`}
-				fill={`url(#${gradientId})`}
-			/>
-			{second ? (
+			<svg
+				aria-hidden="true"
+				className="cost-metric-trend-svg"
+				viewBox="0 0 100 32"
+				preserveAspectRatio="none"
+			>
+				<defs>
+					<linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+						<stop
+							offset="0%"
+							stopColor="currentColor"
+							stopOpacity={placeholder ? 0.03 : 0.4}
+						/>
+						<stop
+							offset="100%"
+							stopColor="currentColor"
+							stopOpacity={placeholder ? 0 : 0.1}
+						/>
+					</linearGradient>
+				</defs>
 				<path
-					d={pathOf(second.map((value) => value / peak))}
+					data-sparkline-fill=""
+					d={`${path} L100 32 L0 32 Z`}
+					fill={`url(#${gradientId})`}
+				/>
+				{second ? (
+					<path
+						d={pathOf(second.map((value) => value / peak))}
+						fill="none"
+						className="cost-metric-trend-line cost-metric-trend-secondary"
+						strokeWidth={1.2}
+						strokeLinecap="round"
+						strokeLinejoin="round"
+						vectorEffect="non-scaling-stroke"
+					/>
+				) : null}
+				<path
+					data-sparkline-line=""
+					d={path}
 					fill="none"
-					className="cost-metric-trend-line cost-metric-trend-secondary"
+					className="cost-metric-trend-line"
 					strokeWidth={1.2}
 					strokeLinecap="round"
 					strokeLinejoin="round"
 					vectorEffect="non-scaling-stroke"
 				/>
-			) : null}
-			<path
-				data-sparkline-line=""
-				d={path}
-				fill="none"
-				className="cost-metric-trend-line"
-				strokeWidth={1.2}
-				strokeLinecap="round"
-				strokeLinejoin="round"
-				vectorEffect="non-scaling-stroke"
-			/>
-			{!placeholder && points.length === values?.length
-				? [
-						{ at: pinned, tone: "pinned" },
-						{ at: marked === pinned ? -1 : marked, tone: "hover" },
-					]
-						.filter((mark) => mark.at >= 0)
-						.map((mark) => (
-							<line
-								key={mark.tone}
-								className="cost-metric-marker"
-								data-tone={mark.tone}
-								x1={xAt(mark.at, series.length)}
-								x2={xAt(mark.at, series.length)}
-								y1={0}
-								y2={32}
-								vectorEffect="non-scaling-stroke"
-							/>
-						))
-				: null}
-			{!placeholder && points.length === values?.length
-				? focus
-						.filter((at) => at < series.length)
-						.map((at) => (
-							<line
-								key={at}
-								className="cost-metric-focus"
-								x1={xAt(at, series.length)}
-								x2={xAt(at, series.length)}
-								y1={32 - inset - (series[at] ?? 0) * (32 - inset)}
-								y2={32 - inset - (series[at] ?? 0) * (32 - inset)}
-								strokeLinecap="round"
-								vectorEffect="non-scaling-stroke"
-							/>
-						))
-				: null}
-		</svg>
+				{!placeholder && points.length === values?.length
+					? [
+							{ at: pinned, tone: "pinned" },
+							{ at: marked === pinned ? -1 : marked, tone: "hover" },
+						]
+							.filter((mark) => mark.at >= 0)
+							.map((mark) => (
+								<line
+									key={mark.tone}
+									className="cost-metric-marker"
+									data-tone={mark.tone}
+									x1={xAt(mark.at, series.length)}
+									x2={xAt(mark.at, series.length)}
+									y1={0}
+									y2={32}
+									vectorEffect="non-scaling-stroke"
+								/>
+							))
+					: null}
+			</svg>
+			{/* HTML circles instead of zero-length SVG lines: WebKit stretches
+			    round linecaps under preserveAspectRatio="none" into flat ovals. */}
+			{focusDots.map((at) => (
+				<span
+					key={at}
+					className="cost-metric-focus"
+					style={{
+						left: `${xAt(at, series.length)}%`,
+						top: `${((32 - inset - (series[at] ?? 0) * (32 - inset)) / 32) * 100}%`,
+					}}
+				/>
+			))}
+		</div>
 	);
 }
 

@@ -224,13 +224,25 @@ function applyHttpResponsePolicy(
 	}
 
 	if (!response.headers.has("Cache-Control")) {
+		const contentType = response.headers.get("Content-Type") ?? "";
+		const isHtml = contentType.startsWith("text/html");
 		const isImmutableAsset =
 			response.status === 200 &&
 			input.pathname.startsWith("/assets/") &&
-			!response.headers.get("Content-Type")?.startsWith("text/html");
+			!isHtml;
+		const isCacheableStatic =
+			response.status === 200 &&
+			!isHtml &&
+			!input.pathname.startsWith("/api/") &&
+			!input.pathname.startsWith("/rpc") &&
+			/\.(?:svg|png|ico|webp|woff2?|json)$/u.test(input.pathname);
 		response.headers.set(
 			"Cache-Control",
-			isImmutableAsset ? "public, max-age=31536000, immutable" : "no-store",
+			isImmutableAsset
+				? "public, max-age=31536000, immutable"
+				: isCacheableStatic
+					? "public, max-age=3600"
+					: "no-store",
 		);
 	}
 

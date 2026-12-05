@@ -1,12 +1,12 @@
 import { queryClickhouse } from "../clickhouse.js";
 import { isSelfHosted } from "../lib/self-hosted.js";
 
-const MAX_ENTRIES = 64;
+const MAX_ENTRIES = 256;
 const MAX_AGE_MS = 5 * 60_000;
-const VERSION_REUSE_MS = 250;
+const VERSION_REUSE_MS = 500;
 
 export const DATA_VERSION_QUERY =
-	"SELECT toString(groupBitXor(cityHash64(table, name))) AS parts, toString(count()) AS count FROM system.parts WHERE database = 'rudel' AND active";
+	"SELECT toString(groupBitXor(cityHash64(table, name))) AS parts, toString(count()) AS count FROM system.parts WHERE database = 'rudel' AND active AND table != 'dependency_health_probes'";
 
 interface Entry {
 	readonly version: string;

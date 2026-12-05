@@ -3,7 +3,6 @@ import "@/app/app-surface.css";
 import "@/features/dashboard/dashboard-theme.css";
 import { usesSafariDemoMotion } from "../../site/scripts/demo-browser";
 import { readDemoViewportHeight } from "../../site/scripts/demo-viewport";
-import { scheduleProductDemoPreparation } from "../../site/scripts/prepare-product-demo";
 import "./demo-webkit.css";
 import {
 	getDemoActive,
@@ -47,12 +46,24 @@ async function prepare() {
 function waitForHydrationOpportunity() {
 	if (getDemoActive()) return Promise.resolve();
 	return new Promise<void>((resolve) => {
+		let timer: number | undefined;
+		let idle: number | undefined;
 		const finish = () => {
-			cancelIdle();
+			if (
+				idle !== undefined &&
+				typeof window.cancelIdleCallback === "function"
+			) {
+				window.cancelIdleCallback(idle);
+			}
+			if (timer !== undefined) window.clearTimeout(timer);
 			unsubscribe();
 			resolve();
 		};
-		const cancelIdle = scheduleProductDemoPreparation(finish);
+		if (typeof window.requestIdleCallback === "function") {
+			idle = window.requestIdleCallback(finish, { timeout: 150 });
+		} else {
+			timer = window.setTimeout(finish, 50);
+		}
 		const unsubscribe = subscribeDemoActive(() => {
 			if (getDemoActive()) finish();
 		});

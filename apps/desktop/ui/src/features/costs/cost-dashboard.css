@@ -281,13 +281,21 @@
 /* CardSparkline: the accent at half strength, its stroke at half again, over
    a fill fading from 40% to 10% (text-*-400/50 sparklines). */
 .cost-metric-sparkline {
+	position: relative;
 	display: block;
 	flex: 0 1 32px;
+	height: 32px;
 	min-height: 0;
 	width: calc(100% + 2 * var(--metric-pad-x));
 	margin: var(--space-s) calc(-1 * var(--metric-pad-x)) 0;
 	overflow: visible;
 	color: color-mix(in oklch, var(--metric-tint) 50%, transparent);
+}
+.cost-metric-trend-svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
 }
 .cost-metric-trend-line {
 	stroke: currentColor;
@@ -1204,8 +1212,13 @@
 	grid-column: auto;
 }
 .cost-metric-focus {
-	stroke: var(--metric-tint);
-	stroke-width: 6;
+	position: absolute;
+	width: 6px;
+	height: 6px;
+	border-radius: 9999px;
+	background: var(--metric-tint);
+	transform: translate(-50%, -50%);
+	pointer-events: none;
 }
 .cost-metric-marker {
 	stroke: currentColor;

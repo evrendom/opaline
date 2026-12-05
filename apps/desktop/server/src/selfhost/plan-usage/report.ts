@@ -72,9 +72,9 @@ export async function buildPlanUsageReport(input: {
 	readonly repositories?: ReadonlySet<string>;
 	readonly loadLimitHits?: (from: number, to: number) => Promise<LimitHit[]>;
 }): Promise<PlanUsageReport> {
-	const hits = await limitHitsIn(input);
-	const providers = await Promise.all(
-		PROVIDERS.map(async (provider): Promise<ProviderUsage> => {
+	const hitsPromise = limitHitsIn(input);
+	const rawProviders = await Promise.all(
+		PROVIDERS.map(async (provider) => {
 			const mine = input.samples.filter(
 				(sample) => sample.provider === provider,
 			);
@@ -83,7 +83,7 @@ export async function buildPlanUsageReport(input: {
 			const chosen = mainWindow(provider, mine);
 			const samples = mine.filter((sample) => sample.window === chosen);
 			if (!chosen || samples.length === 0)
-				return { provider, plan, error, window: null };
+				return { provider, plan, error, series: null };
 			const latest = samples.at(-1);
 			const cycleStart =
 				latest?.resetsAt && latest.windowMinutes
@@ -109,17 +109,21 @@ export async function buildPlanUsageReport(input: {
 				repositories: input.repositories,
 				bucketMinutes: input.bucketMinutes,
 			});
-			return {
-				provider,
-				plan,
-				error,
-				window: series && {
-					...series,
-					limitHitsAt: hits
-						.filter((hit) => hit.provider === provider)
-						.map((hit) => hit.at),
-				},
-			};
+			return { provider, plan, error, series };
+		}),
+	);
+	const hits = await hitsPromise;
+	const providers: ProviderUsage[] = rawProviders.map(
+		({ provider, plan, error, series }) => ({
+			provider,
+			plan,
+			error,
+			window: series && {
+				...series,
+				limitHitsAt: hits
+					.filter((hit) => hit.provider === provider)
+					.map((hit) => hit.at),
+			},
 		}),
 	);
 	const sessionIds = new Set<string>();

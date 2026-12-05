@@ -152,7 +152,7 @@ export async function startLocalIngest(options: {
 			wakeTimer = setTimeout(() => {
 				wakeTimer = undefined;
 				options.wakeJobs();
-			}, 1_000);
+			}, 15_000);
 			wakeTimer.unref?.();
 		},
 		backgroundPriority: backgroundPrioritySupported(env),

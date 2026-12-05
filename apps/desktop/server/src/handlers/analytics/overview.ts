@@ -4,6 +4,7 @@ import {
 	readGitHubEvidenceUiForceOrgIds,
 } from "../../lib/env.js";
 import { orgMiddleware, os } from "../../middleware.js";
+import { selfHostedRead } from "../../selfhost/read-cache.js";
 import { getCostDashboard } from "../../services/cost-dashboard.service.js";
 import {
 	readGitHubOutcomesReadiness,
@@ -16,23 +17,29 @@ import {
 
 const kpis = os.analytics.overview.kpis
 	.use(orgMiddleware)
-	.handler(async ({ input, context }) => {
-		return getOverviewKPIs(
-			context.organizationId,
-			input.startDate,
-			input.endDate,
-		);
-	});
+	.handler(async ({ input, context }) =>
+		selfHostedRead(
+			"overview.kpis",
+			[context.organizationId, input.startDate, input.endDate],
+			() =>
+				getOverviewKPIs(context.organizationId, input.startDate, input.endDate),
+		),
+	);
 
 const usersDailyTrend = os.analytics.overview.usersDailyTrend
 	.use(orgMiddleware)
-	.handler(async ({ input, context }) => {
-		return getUsersDailyTrend(
-			context.organizationId,
-			input.startDate,
-			input.endDate,
-		);
-	});
+	.handler(async ({ input, context }) =>
+		selfHostedRead(
+			"overview.usersDailyTrend",
+			[context.organizationId, input.startDate, input.endDate],
+			() =>
+				getUsersDailyTrend(
+					context.organizationId,
+					input.startDate,
+					input.endDate,
+				),
+		),
+	);
 
 const costs = os.analytics.overview.costs
 	.use(orgMiddleware)
@@ -46,18 +53,24 @@ const costs = os.analytics.overview.costs
 		const readiness = uiEnabled
 			? await readGitHubOutcomesReadiness(sqlClient, context.organizationId)
 			: null;
-		return getCostDashboard(
-			{ tenant: "organization", orgId: context.organizationId },
-			input,
-			{
-				githubEvidenceUiEnabled: uiEnabled,
-				githubReadiness: readiness,
-				githubVisibility: resolveGitHubOutcomesVisibility({
-					uiEnabled,
-					forced,
-					readiness,
-				}),
-			},
+		const githubVisibility = resolveGitHubOutcomesVisibility({
+			uiEnabled,
+			forced,
+			readiness,
+		});
+		return selfHostedRead(
+			"overview.costs",
+			[context.organizationId, input, uiEnabled, githubVisibility, readiness],
+			() =>
+				getCostDashboard(
+					{ tenant: "organization", orgId: context.organizationId },
+					input,
+					{
+						githubEvidenceUiEnabled: uiEnabled,
+						githubReadiness: readiness,
+						githubVisibility,
+					},
+				),
 		);
 	});
 

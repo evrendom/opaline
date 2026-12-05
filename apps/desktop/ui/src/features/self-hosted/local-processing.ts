@@ -2,7 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useSelfHost } from "@/features/self-hosted/self-host-info";
 
 const BUSY_POLL_MS = 2_000;
-const IDLE_POLL_MS = 5_000;
+const ACTIVE_AGENTS_POLL_MS = 5_000;
+const IDLE_POLL_MS = 15_000;
 
 type IngestStatus = {
 	state?: string;
@@ -53,8 +54,12 @@ function useIngestStatus<T>(select: (status: IngestStatus | null) => T) {
 		queryKey: ["selfhost", "ingest-status"],
 		queryFn: readIngestStatus,
 		enabled: Boolean(selfHost),
-		refetchInterval: (current) =>
-			initialImportOf(current.state.data) ? BUSY_POLL_MS : IDLE_POLL_MS,
+		refetchInterval: (current) => {
+			if (initialImportOf(current.state.data)) return BUSY_POLL_MS;
+			return (current.state.data?.agentsRunning ?? 0) > 0
+				? ACTIVE_AGENTS_POLL_MS
+				: IDLE_POLL_MS;
+		},
 		select,
 	}).data;
 }

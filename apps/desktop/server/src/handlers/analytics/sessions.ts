@@ -232,16 +232,22 @@ const runQuestionTags = os.analytics.sessions.runQuestionTags
 
 const mcpServers = os.analytics.sessions.mcpServers
 	.use(orgMiddleware)
-	.handler(({ input, context }) =>
-		sessionMcpServers(
-			sessionRunCiEnv(),
-			{
-				workspaceId: context.organizationId,
-				member: readableSessionOwner(context.sessionReader),
-			},
-			input.sessionIds,
-		),
-	);
+	.handler(({ input, context }) => {
+		const member = readableSessionOwner(context.sessionReader);
+		return selfHostedRead(
+			"sessions.mcpServers",
+			[context.organizationId, member, input.sessionIds],
+			() =>
+				sessionMcpServers(
+					sessionRunCiEnv(),
+					{
+						workspaceId: context.organizationId,
+						member,
+					},
+					input.sessionIds,
+				),
+		);
+	});
 
 const runAnswers = os.analytics.sessions.runAnswers
 	.use(orgMiddleware)
@@ -407,7 +413,11 @@ const list = os.analytics.sessions.list
 
 const lastUpload = os.analytics.sessions.lastUpload
 	.use(orgMiddleware)
-	.handler(({ context }) => getLastSessionUpload(context.organizationId));
+	.handler(({ context }) =>
+		selfHostedRead("sessions.lastUpload", [context.organizationId], () =>
+			getLastSessionUpload(context.organizationId),
+		),
+	);
 
 const costMaximum = os.analytics.sessions.costMaximum
 	.use(orgMiddleware)
@@ -434,25 +444,35 @@ const filterCatalog = os.analytics.sessions.filterCatalog
 
 const summaryComparison = os.analytics.sessions.summaryComparison
 	.use(orgMiddleware)
-	.handler(async ({ input, context }) => {
-		return getSessionAnalyticsSummaryComparison(context.organizationId, {
-			days: input.days,
-		});
-	});
+	.handler(async ({ input, context }) =>
+		selfHostedRead(
+			"sessions.summaryComparison",
+			[context.organizationId, input.days],
+			() =>
+				getSessionAnalyticsSummaryComparison(context.organizationId, {
+					days: input.days,
+				}),
+		),
+	);
 
 const dimensionAnalysis = os.analytics.sessions.dimensionAnalysis
 	.use(orgMiddleware)
-	.handler(async ({ input, context }) => {
-		return getSessionDimensionAnalysis(context.organizationId, {
-			days: input.days,
-			dimension: input.dimension,
-			metric: input.metric,
-			split_by: input.splitBy,
-			limit: input.limit,
-			user_id: input.userId,
-			project_path: input.projectPath,
-		});
-	});
+	.handler(async ({ input, context }) =>
+		selfHostedRead(
+			"sessions.dimensionAnalysis",
+			[context.organizationId, input],
+			() =>
+				getSessionDimensionAnalysis(context.organizationId, {
+					days: input.days,
+					dimension: input.dimension,
+					metric: input.metric,
+					split_by: input.splitBy,
+					limit: input.limit,
+					user_id: input.userId,
+					project_path: input.projectPath,
+				}),
+		),
+	);
 
 const detailBodyChunk = os.analytics.sessions.detailBodyChunk
 	.use(orgMiddleware)

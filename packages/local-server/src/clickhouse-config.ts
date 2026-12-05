@@ -14,6 +14,9 @@ export const CLICKHOUSE_MEMORY = {
 	minimumFlagGiB: 2,
 } as const;
 export const CLICKHOUSE_MARK_CACHE_BYTES = 256 * MIB;
+export const CLICKHOUSE_UNCOMPRESSED_CACHE_BYTES = 128 * MIB;
+export const CLICKHOUSE_BACKGROUND_POOL_SIZE = 2;
+export const CLICKHOUSE_BACKGROUND_SCHEDULE_POOL_SIZE = 2;
 export const LOCAL_CLICKHOUSE_USER = "default";
 export const CLICKHOUSE_ASYNC_INSERT_THREADS = 4;
 export const CLICKHOUSE_ASYNC_INSERT_POLL_MS = 50;
@@ -140,6 +143,9 @@ export function renderClickHouseOverlay(maxServerMemoryBytes: number): string {
     <listen_host>127.0.0.1</listen_host>
     <max_server_memory_usage>${maxServerMemoryBytes}</max_server_memory_usage>
     <mark_cache_size>${CLICKHOUSE_MARK_CACHE_BYTES}</mark_cache_size>
+    <uncompressed_cache_size>${CLICKHOUSE_UNCOMPRESSED_CACHE_BYTES}</uncompressed_cache_size>
+    <background_pool_size>${CLICKHOUSE_BACKGROUND_POOL_SIZE}</background_pool_size>
+    <background_schedule_pool_size>${CLICKHOUSE_BACKGROUND_SCHEDULE_POOL_SIZE}</background_schedule_pool_size>
     <asynchronous_metrics_update_period_s>60</asynchronous_metrics_update_period_s>
     <asynchronous_heavy_metrics_update_period_s>600</asynchronous_heavy_metrics_update_period_s>
     <async_insert_threads>${CLICKHOUSE_ASYNC_INSERT_THREADS}</async_insert_threads>
@@ -179,6 +185,7 @@ export function renderClickHouseUsers(password: string): string {
             <log_queries_min_query_duration_ms>50</log_queries_min_query_duration_ms>
             <async_insert_poll_timeout_ms>${CLICKHOUSE_ASYNC_INSERT_POLL_MS}</async_insert_poll_timeout_ms>
             <query_plan_merge_expressions>0</query_plan_merge_expressions>
+            <use_uncompressed_cache>1</use_uncompressed_cache>
         </default>
     </profiles>
     <users>

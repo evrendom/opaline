@@ -133,30 +133,55 @@ function standInScore(
 }
 
 export function createFixtureMatcher(index: DemoFixtureIndex) {
-	const byPath = new Map<
-		string,
-		Array<{ fixture: DemoFixture; inputs: Map<string, string> }>
-	>();
-	const exact = new Map<string, DemoFixture>();
+	// Group lazily by "METHOD /path" up front (O(N) string-only pass) so the
+	// demo never freezes parsing and canonicalizing tens of thousands of unused
+	// fixture bodies on first API call.
+	const rawByPath = new Map<string, DemoFixture[]>();
+	const rawExact = new Map<string, DemoFixture>();
 	for (const fixture of index) {
-		const parsed = parseBody(fixture.body);
 		const key = `${fixture.method} ${fixture.path}`;
-		exact.set(
-			`${key}?${canonicalSearch(fixture.search)} ${JSON.stringify(parsed)}`,
-			fixture,
-		);
-		const list = byPath.get(key) ?? [];
-		list.push({
-			fixture,
-			inputs: requestInputs(
-				fixture.path,
-				demoInputRules(fixture.path),
-				parsed,
-				fixture.search,
-			),
-		});
-		byPath.set(key, list);
+		rawExact.set(`${key}\0${fixture.search}\0${fixture.body}`, fixture);
+		let list = rawByPath.get(key);
+		if (!list) {
+			list = [];
+			rawByPath.set(key, list);
+		}
+		list.push(fixture);
 	}
+	const compiled = new Map<
+		string,
+		{
+			exact: Map<string, DemoFixture>;
+			candidates: Array<{
+				fixture: DemoFixture;
+				inputs: Map<string, string>;
+			}>;
+		}
+	>();
+	const getBucket = (key: string, path: string) => {
+		let bucket = compiled.get(key);
+		if (bucket) return bucket;
+		const exact = new Map<string, DemoFixture>();
+		const candidates: Array<{
+			fixture: DemoFixture;
+			inputs: Map<string, string>;
+		}> = [];
+		const rules = demoInputRules(path);
+		for (const fixture of rawByPath.get(key) ?? []) {
+			const parsed = parseBody(fixture.body);
+			exact.set(
+				`${key}?${canonicalSearch(fixture.search)} ${JSON.stringify(parsed)}`,
+				fixture,
+			);
+			candidates.push({
+				fixture,
+				inputs: requestInputs(fixture.path, rules, parsed, fixture.search),
+			});
+		}
+		bucket = { exact, candidates };
+		compiled.set(key, bucket);
+		return bucket;
+	};
 	/** The recording that answers a request: the exact one, else the one that
 	 *  stands in best (ties go to the first in the index), else null. */
 	return (
@@ -166,9 +191,13 @@ export function createFixtureMatcher(index: DemoFixtureIndex) {
 		body: string,
 	): DemoFixture | null => {
 		const path = recordedPath(pathname);
-		const parsed = parseBody(body);
 		const key = `${method} ${path}`;
-		const found = exact.get(
+		if (!rawByPath.has(key)) return null;
+		const rawHit = rawExact.get(`${key}\0${search}\0${body}`);
+		if (rawHit) return rawHit;
+		const parsed = parseBody(body);
+		const bucket = getBucket(key, path);
+		const found = bucket.exact.get(
 			`${key}?${canonicalSearch(search)} ${JSON.stringify(parsed)}`,
 		);
 		if (found) return found;
@@ -176,7 +205,7 @@ export function createFixtureMatcher(index: DemoFixtureIndex) {
 		const asked = requestInputs(path, rules, parsed, search);
 		let best: DemoFixture | null = null;
 		let bestScore = -1;
-		for (const candidate of byPath.get(key) ?? []) {
+		for (const candidate of bucket.candidates) {
 			const score = standInScore(rules, asked, candidate.inputs);
 			if (score !== null && score > bestScore) {
 				best = candidate.fixture;
