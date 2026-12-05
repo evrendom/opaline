@@ -85,7 +85,7 @@ export function SessionModelMark({
 	const userTitle = `Session owner: ${userLabel}`;
 	const avatar = (
 		<span className="absolute -right-0.5 -bottom-0.5 flex cursor-help corner-full bg-canvas ring-1 ring-canvas">
-			<Avatar aria-label={userTitle} className="size-3.5" role="img">
+			<Avatar aria-label={userTitle} className="size-3.5" role="img" size="xs">
 				{avatarUrl ? (
 					demo ? (
 						<img

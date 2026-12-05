@@ -431,7 +431,7 @@ function EntryIcon({
 		);
 	if (dimension === "members")
 		return (
-			<Avatar size="sm" className="size-4 shrink-0">
+			<Avatar size="xs">
 				<AvatarImage src={image ?? undefined} alt="" />
 				<AvatarFallback>
 					{entry.label
