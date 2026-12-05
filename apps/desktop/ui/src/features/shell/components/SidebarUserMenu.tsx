@@ -34,7 +34,7 @@ export function SidebarUserMenu() {
 				data-sidebar-interactive=""
 				render={<Link to={getShellRoutePath(appRoutes.settingsAccount())} />}
 			>
-				<Avatar size="sm" className="size-4.5">
+				<Avatar size="xs" className="size-4.5">
 					{viewer ? (
 						// Bundled demo portraits must be present in the prerendered HTML.
 						// The interactive AvatarImage waits for a client-side load.

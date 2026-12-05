@@ -186,8 +186,9 @@ it's sized and coloured for you. Never build a tag from a `span` with
 ## Avatar
 
 `src/app/ui/avatar.tsx`: `Avatar`, `AvatarImage`, `AvatarFallback`,
-`AvatarGroup` and `AvatarGroupCount`. Sizes are `md` (32px, the default) and
-`sm` (24px, inside a table row).
+`AvatarGroup` and `AvatarGroupCount`. Sizes are `md` (32px, the default), `sm`
+(24px, inside a table row or bubble) and `xs` (16px, inside chips, breakdown
+rows and dense lists).
 
 ## Empty
 

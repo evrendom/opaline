@@ -124,7 +124,7 @@ export function OverviewMembers({
 
 function MemberAvatar({ avatarUrl }: { avatarUrl: string | undefined }) {
 	return (
-		<Avatar size="sm" className="size-4">
+		<Avatar size="xs">
 			{avatarUrl ? (
 				<AvatarImage alt="" src={avatarUrl} decoding="async" loading="lazy" />
 			) : null}
