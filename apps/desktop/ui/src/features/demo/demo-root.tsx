@@ -4,9 +4,11 @@ import {
 	type QueryKey,
 } from "@tanstack/react-query";
 import {
+	startTransition,
 	useCallback,
 	useEffect,
 	useLayoutEffect,
+	useMemo,
 	useState,
 	useSyncExternalStore,
 } from "react";
@@ -90,6 +92,44 @@ export function demoSeedQueries(seed: DemoSeed): Array<[QueryKey, unknown]> {
 	return seeded;
 }
 
+function DemoActivationEffects({
+	connection,
+	onRetry,
+}: {
+	connection: "idle" | "connecting" | "live" | "error";
+	onRetry: () => void;
+}) {
+	const active = useSyncExternalStore(
+		subscribeDemoActive,
+		getDemoActive,
+		getDemoServerActive,
+	);
+	useLayoutEffect(() => {
+		// Focus once on entry, never when a later network response arrives.
+		// Preserve a control the visitor has already focused themselves.
+		if (active && document.activeElement === document.body) {
+			document
+				.querySelector<HTMLElement>(
+					'.cost-page-scroll, [data-slot="sessions-overview-scroll-container"]',
+				)
+				?.focus({ preventScroll: true });
+		}
+	}, [active]);
+
+	if (!active || connection !== "error") return null;
+	return (
+		<div
+			role="alert"
+			className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 corner-m bg-surface p-xl text-ink edge-m border-line shadow-float"
+		>
+			The demo data could not load.{" "}
+			<Button variant="link" size="inline" onClick={onRetry}>
+				Try again
+			</Button>
+		</div>
+	);
+}
+
 export function DemoRoot({
 	seed,
 	client: givenClient,
@@ -97,12 +137,7 @@ export function DemoRoot({
 	seed: DemoSeed;
 	client?: QueryClient;
 }) {
-	const active = useSyncExternalStore(
-		subscribeDemoActive,
-		getDemoActive,
-		getDemoServerActive,
-	);
-	const [{ client, seeded }] = useState(() => {
+	const [{ client, seeded, initialEntries }] = useState(() => {
 		const client = givenClient ?? createDemoQueryClient();
 		// Render the actual dashboard and its stat card trends before activation.
 		// The stat cards read every session metric from one answer, so each
@@ -110,30 +145,48 @@ export function DemoRoot({
 		const seeded = demoSeedQueries(seed);
 		for (const [queryKey, data] of seeded)
 			client.setQueryData(queryKey, data, { updatedAt: 0 });
-		return { client, seeded };
+		return {
+			client,
+			seeded,
+			initialEntries: [
+				`/dashboard?from=${DEMO_RANGE.startDate}&to=${DEMO_RANGE.endDate}`,
+			],
+		};
 	});
 	const [connection, setConnection] = useState<
 		"idle" | "connecting" | "live" | "error"
 	>("idle");
 	const live = connection === "live";
-	useLayoutEffect(() => {
-		// Focus once on entry, never when a later network response arrives.
-		// Preserve a control the visitor has already focused themselves.
-		if (active && document.activeElement === document.body)
-			document
-				.querySelector<HTMLElement>(
-					'.cost-page-scroll, [data-slot="sessions-overview-scroll-container"]',
-				)
-				?.focus({ preventScroll: true });
-	}, [active]);
+	const runtimeValue = useMemo(() => ({ seed, live }), [seed, live]);
+	const workspaceValue = useMemo(
+		() => ({
+			state: {
+				activeOrg: seed.organization,
+				organizations: [seed.organization],
+				isLoading: false,
+			},
+			meta: { isOrgAdmin: true, readsEverySession: true },
+			actions: {
+				switchOrganization: async () => {
+					throw new Error("The demo has one workspace.");
+				},
+			},
+		}),
+		[seed.organization],
+	);
 	const connect = useCallback(async () => {
 		setConnection("connecting");
 		try {
 			setDemoLiveSessions(seed.sessions);
 			await prepareDemoBackend();
-			for (const [queryKey, data] of seeded)
-				client.setQueryData(queryKey, data);
-			setConnection("live");
+			await new Promise<void>((resolve) =>
+				requestAnimationFrame(() => resolve()),
+			);
+			startTransition(() => {
+				for (const [queryKey, data] of seeded)
+					client.setQueryData(queryKey, data);
+				setConnection("live");
+			});
 			document.documentElement.dataset.demoLive = "";
 		} catch {
 			setConnection("error");
@@ -146,32 +199,14 @@ export function DemoRoot({
 		document.documentElement.dataset.demoHydrated = "";
 	});
 	return (
-		<DemoRuntimeContext.Provider value={{ seed, live }}>
+		<DemoRuntimeContext.Provider value={runtimeValue}>
 			<SelfHostContext.Provider value={seed.selfHost}>
 				<ThemeProvider pageTheme="dark">
 					<QueryClientProvider client={client}>
-						<MemoryRouter
-							initialEntries={[
-								`/dashboard?from=${DEMO_RANGE.startDate}&to=${DEMO_RANGE.endDate}`,
-							]}
-						>
-							<WorkspaceStateProvider
-								value={{
-									state: {
-										activeOrg: seed.organization,
-										organizations: [seed.organization],
-										isLoading: false,
-									},
-									meta: { isOrgAdmin: true, readsEverySession: true },
-									actions: {
-										switchOrganization: async () => {
-											throw new Error("The demo has one workspace.");
-										},
-									},
-								}}
-							>
+						<MemoryRouter initialEntries={initialEntries}>
+							<WorkspaceStateProvider value={workspaceValue}>
 								<DateRangeProvider storageKey="demoDateRange">
-									<div className="h-full" inert={!active} data-demo-surface>
+									<div className="h-full" data-demo-surface>
 										<AppRouter
 											rootRedirectTarget="/dashboard"
 											dashboardComponent={DashboardPage}
@@ -184,17 +219,10 @@ export function DemoRoot({
 					</QueryClientProvider>
 				</ThemeProvider>
 			</SelfHostContext.Provider>
-			{active && connection === "error" ? (
-				<div
-					role="alert"
-					className="fixed bottom-4 left-1/2 z-50 -translate-x-1/2 corner-m bg-surface p-xl text-ink edge-m border-line shadow-float"
-				>
-					The demo data could not load.{" "}
-					<Button variant="link" size="inline" onClick={() => void connect()}>
-						Try again
-					</Button>
-				</div>
-			) : null}
+			<DemoActivationEffects
+				connection={connection}
+				onRetry={() => void connect()}
+			/>
 		</DemoRuntimeContext.Provider>
 	);
 }

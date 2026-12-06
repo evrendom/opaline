@@ -1,4 +1,8 @@
 import { QueryClient } from "@tanstack/react-query";
+import {
+	attachQuerySnapshotPersistence,
+	hydrateQuerySnapshots,
+} from "./query-snapshot";
 
 export const queryClient = new QueryClient({
 	defaultOptions: {
@@ -10,3 +14,6 @@ export const queryClient = new QueryClient({
 		},
 	},
 });
+
+hydrateQuerySnapshots(queryClient);
+attachQuerySnapshotPersistence(queryClient);

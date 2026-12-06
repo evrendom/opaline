@@ -1,45 +1,44 @@
-import { flushSync } from "react-dom";
+import { startTransition } from "react";
 import { hydrateRoot } from "react-dom/client";
-import { usesSafariDemoMotion } from "../../site/scripts/demo-browser";
+import { parseSelfHostInfo } from "@/features/self-hosted/self-host-info";
 import { DemoRoot } from "./demo-root";
-import { DemoSeedSchema } from "./demo-runtime";
+import type { DemoSeed } from "./demo-runtime";
+
+async function loadDemoSeed(): Promise<DemoSeed> {
+	let raw: unknown;
+	const inline = document.getElementById("demo-seed")?.textContent?.trim();
+	if (inline && inline !== "null") {
+		raw = JSON.parse(inline);
+	} else {
+		const response = await fetch(`${import.meta.env.BASE_URL}demo-seed.json`);
+		if (!response.ok) throw new Error("Demo seed could not load");
+		raw = await response.json();
+	}
+	if (!raw || typeof raw !== "object" || !("dashboard" in raw)) {
+		throw new Error("Demo seed payload is invalid");
+	}
+	// The seed is already validated by DemoSeedSchema.parse() at build time in
+	// render-demo.tsx; skip redundant 1.5s client-side Zod validation of 1.2 MB
+	// of static fixture data and only normalize the small selfHost block.
+	const record = raw as Record<string, unknown>;
+	const selfHost = parseSelfHostInfo(record.selfHost);
+	if (!selfHost) throw new Error("Demo selfHost payload is invalid");
+	return { ...record, selfHost } as DemoSeed;
+}
 
 export async function hydrateDemo() {
 	const root = document.getElementById("root");
-	const seed = document.getElementById("demo-seed");
-	if (!root || !seed?.textContent)
-		throw new Error("Demo document is incomplete");
-	const hydrate = () =>
-		hydrateRoot(
-			root,
-			<DemoRoot seed={DemoSeedSchema.parse(JSON.parse(seed.textContent))} />,
-			{
-				onRecoverableError(error) {
-					document.documentElement.dataset.demoHydrationError = "";
-					console.error("Product demo hydration failed", error);
-				},
+	if (!root) throw new Error("Demo document is incomplete");
+	const seedData = await loadDemoSeed();
+	// Yield one frame between JSON decode and React hydration so background
+	// preparation never stacks both tasks into a single WebKit long task.
+	await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+	startTransition(() => {
+		hydrateRoot(root, <DemoRoot seed={seedData} />, {
+			onRecoverableError(error) {
+				document.documentElement.dataset.demoHydrationError = "";
+				console.error("Product demo hydration failed", error);
 			},
-		);
-	if (usesSafariDemoMotion(navigator.userAgent)) {
-		// The activation download can finish during a quick exit. Don't hydrate
-		// temporary animation children or let another transition interrupt the
-		// initial commit after the presentation tree has been restored.
-		while (document.documentElement.hasAttribute("data-safari-demo-motion")) {
-			await new Promise<void>((resolve) => {
-				const observer = new MutationObserver(() => {
-					if (document.documentElement.hasAttribute("data-safari-demo-motion"))
-						return;
-					observer.disconnect();
-					resolve();
-				});
-				observer.observe(document.documentElement, {
-					attributes: true,
-					attributeFilter: ["data-safari-demo-motion"],
-				});
-			});
-		}
-		flushSync(hydrate);
-	} else {
-		hydrate();
-	}
+		});
+	});
 }

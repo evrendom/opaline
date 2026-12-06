@@ -148,6 +148,14 @@ export async function readAppendedUsage(
 			continue; // A file that disappeared is the import's to handle.
 		}
 		if (!text) continue;
+		// Pre-filter before JSON parsing and slimming: in Claude Code JSONL transcripts,
+		// only lines containing `"usage"` carry request token counters. Skipping tool-result
+		// and text-only lines avoids parsing megabytes of unrelated payloads.
+		const usageLines = text
+			.split("\n")
+			.filter((line) => line.includes('"usage"'))
+			.join("\n");
+		if (!usageLines) continue;
 		const extract = (content: string) => {
 			const result = extractUsageEvents({
 				organizationId: owner.organizationId,
@@ -159,7 +167,7 @@ export async function readAppendedUsage(
 			});
 			return result.status === "complete" ? result.events : null;
 		};
-		const slimmed = slimTranscriptText(text);
+		const slimmed = slimTranscriptText(usageLines);
 		// One malformed record makes the whole extraction incomplete; then each
 		// line is read on its own so the rest still count.
 		const events =

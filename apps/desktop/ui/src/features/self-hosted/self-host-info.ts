@@ -3,9 +3,30 @@ import { z } from "zod";
 import { getApiBaseUrl } from "@/lib/api-base-url";
 
 export const SELF_HOST_INFO_PATH = "/api/selfhost/info";
+const SELF_HOST_CACHE_PREFIX = "opaline:selfhost-info:v1:";
 const INFO_TIMEOUT_MS = 5_000;
 const CLOUD_ORIGINS = new Set(["https://opaline.so", "https://www.opaline.so"]);
 const MODES_WITHOUT_SERVER = new Set(["plugin", "product-demo"]);
+
+function readCachedSelfHostInfo(origin: string): SelfHostInfo | null {
+	try {
+		const raw = window.localStorage.getItem(
+			`${SELF_HOST_CACHE_PREFIX}${origin}`,
+		);
+		if (!raw) return null;
+		return parseSelfHostInfo(JSON.parse(raw));
+	} catch {
+		return null;
+	}
+}
+
+function writeCachedSelfHostInfo(origin: string, info: SelfHostInfo | null) {
+	try {
+		const key = `${SELF_HOST_CACHE_PREFIX}${origin}`;
+		if (info) window.localStorage.setItem(key, JSON.stringify(info));
+		else window.localStorage.removeItem(key);
+	} catch {}
+}
 
 const SelfHostAuthSchema = z.object({
 	password: z.boolean().catch(true),
@@ -84,7 +105,19 @@ export function whenSelfHostInfoKnown(
 		onKnown(null);
 		return;
 	}
-	void loadSelfHostInfo().then(onKnown);
+	const cached = readCachedSelfHostInfo(origin);
+	if (cached) {
+		known = cached;
+		onKnown(cached);
+		void loadSelfHostInfo().then((fresh) =>
+			writeCachedSelfHostInfo(origin, fresh),
+		);
+		return;
+	}
+	void loadSelfHostInfo().then((info) => {
+		writeCachedSelfHostInfo(origin, info);
+		onKnown(info);
+	});
 }
 
 export const SelfHostContext = createContext<SelfHostInfo | null>(null);

@@ -19,7 +19,20 @@ import { writeSessionContextSnapshot } from "./session-context-snapshot.service.
 export const CONTEXT_SNAPSHOT_BACKFILL_LIMIT = 40;
 export const CONTEXT_SNAPSHOT_BACKFILL_BUDGET_MS = 15_000;
 const RECENT_DAYS = 30;
+const EMPTY_CANDIDATE_COOLDOWN_MS = 60 * 60_000;
+const EMPTY_CANDIDATE_MAX_ENTRIES = 2_000;
 const logger = getLogger(["rudel", "api", "context-snapshots"]);
+// Sessions that already produced no context snapshot cool down in memory so
+// frequent background ticks do not re-read the same 40 empty candidates every few seconds.
+const emptyCandidateUntil = new Map<string, number>();
+
+export function clearEmptyContextSnapshotCooldowns(): void {
+	emptyCandidateUntil.clear();
+}
+
+function emptyCandidateKey(candidate: z.infer<typeof CandidateSchema>): string {
+	return `${candidate.organization_id}\u0000${candidate.user_id}\u0000${candidate.session_id}`;
+}
 
 const CandidateSchema = z.object({
 	organization_id: z.string(),
@@ -98,7 +111,11 @@ export async function backfillContextSnapshots(input: {
 	);
 	let written = 0;
 	for (const candidate of candidates) {
-		if (now() >= deadline) break;
+		const currentMs = now();
+		if (currentMs >= deadline) break;
+		const key = emptyCandidateKey(candidate);
+		const cooldownUntil = emptyCandidateUntil.get(key);
+		if (cooldownUntil !== undefined && currentMs < cooldownUntil) continue;
 		const target = {
 			organizationId: candidate.organization_id,
 			userId: candidate.user_id,
@@ -114,8 +131,17 @@ export async function backfillContextSnapshots(input: {
 					() =>
 						assertNoClickHousePurgeTombstone(target, { database: input.sql }),
 				)
-			)
+			) {
+				emptyCandidateUntil.delete(key);
 				written++;
+			} else {
+				emptyCandidateUntil.set(key, now() + EMPTY_CANDIDATE_COOLDOWN_MS);
+				while (emptyCandidateUntil.size > EMPTY_CANDIDATE_MAX_ENTRIES) {
+					const oldest = emptyCandidateUntil.keys().next().value;
+					if (oldest === undefined) break;
+					emptyCandidateUntil.delete(oldest);
+				}
+			}
 		} catch (error) {
 			if (error instanceof ClickHouseWriteFencedError) continue;
 			logger.warn("Context snapshot backfill of {session} failed: {error}", {

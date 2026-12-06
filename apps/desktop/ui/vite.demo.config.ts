@@ -14,6 +14,24 @@ const appPublicFiles = readdirSync(APP_PUBLIC, { recursive: true })
 	.filter((file) => statSync(path.join(APP_PUBLIC, file)).isFile())
 	.map((file) => file.split(path.sep).join("/"));
 
+const DEMO_VENDOR_CHUNKS: readonly (readonly [string, RegExp])[] = [
+	[
+		"vendor-react",
+		/^(?:react|react-dom|scheduler|react-router|react-router-dom)$/u,
+	],
+	["vendor-ui", /^(?:@base-ui|@radix-ui|radix-ui|@floating-ui)(?:\/|$)/u],
+	["vendor-motion", /^(?:motion|framer-motion|motion-dom|motion-utils)$/u],
+	["vendor-zod", /^zod$/u],
+	["vendor-orpc", /^@orpc\//u],
+	["vendor-query", /^@tanstack\/(?:react-query|query-core)$/u],
+];
+
+function demoVendorChunk(id: string) {
+	const name = /.*\/node_modules\/((?:@[^/]+\/)?[^/]+)/u.exec(id)?.[1];
+	if (!name) return undefined;
+	return DEMO_VENDOR_CHUNKS.find(([, pattern]) => pattern.test(name))?.[0];
+}
+
 export default defineConfig({
 	mode: "product-demo",
 	base: "/product-demo/",
@@ -34,6 +52,9 @@ export default defineConfig({
 		// The prerendered preview and hydrated app share their styles from first
 		// paint; activating the app must not introduce another stylesheet.
 		cssCodeSplit: false,
-		rollupOptions: { input: "demo.html" },
+		rollupOptions: {
+			input: "demo.html",
+			output: { manualChunks: demoVendorChunk },
+		},
 	},
 });
