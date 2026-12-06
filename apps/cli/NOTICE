@@ -38,7 +38,11 @@ licenses. Each license's full text is kept next to the code it covers.
   Copyright 2025 Pierre Computer Company
   Apache License, Version 2.0
   The diff view and file tree, adapted in apps/desktop/ui/src/components/pierre
-  (changes listed in NOTICE.md there).
+  (license: apps/desktop/ui/src/components/pierre/LICENSE.md; changes and
+  upstream notices listed in apps/desktop/ui/src/components/pierre/NOTICE.md).
+  Includes attribution carried forward from pierre's packages/trees/NOTICE.md
+  for @headless-tree/core (https://github.com/lukasbach/headless-tree),
+  Copyright (c) 2023 Lukas Bach, MIT License.
 
   Fig autocomplete parser (https://github.com/aws/amazon-q-developer-cli-autocomplete)
   Copyright Amazon.com, Inc. or its affiliates
@@ -51,27 +55,32 @@ licenses. Each license's full text is kept next to the code it covers.
   Copyright (c) 2021 Hercules Labs Inc. (Fig)
   MIT License
   Command specs, extracted into
-  packages/api-routes/src/command-glossary/generated/fig.
+  packages/api-routes/src/command-glossary/generated/fig
+  (license: packages/api-routes/src/command-glossary/generated/fig/LICENSE).
 
   DialKit
   Copyright (c) 2026 Josh Puckett
   MIT License
-  Vendored in apps/desktop/shell/onboarding-window/vendor/dialkit.
+  Vendored in apps/desktop/shell/onboarding-window/vendor/dialkit
+  (license: apps/desktop/shell/onboarding-window/vendor/dialkit/LICENSE).
 
   three.js (https://github.com/mrdoob/three.js)
   Copyright 2010-2026 three.js authors
   MIT License
-  Bundled in apps/desktop/shell/onboarding-window/vendor/glass3d.js.
+  Bundled in apps/desktop/shell/onboarding-window/vendor/glass3d.js
+  (license: apps/desktop/shell/onboarding-window/vendor/THREE-LICENSE).
 
   NumberFlow (https://github.com/barvian/number-flow)
   Copyright (c) 2024 Maxwell Barvian
   MIT License
-  Bundled in apps/desktop/shell/onboarding-window/vendor/number-flow.js.
+  Bundled in apps/desktop/shell/onboarding-window/vendor/number-flow.js
+  (license: apps/desktop/shell/onboarding-window/vendor/NUMBER-FLOW-LICENSE).
 
   Inter (https://github.com/rsms/inter)
   Copyright (c) 2016 The Inter Project Authors
   SIL Open Font License, Version 1.1
-  apps/desktop/shell/onboarding/fonts/InterVariable.woff2.
+  apps/desktop/shell/onboarding/fonts/InterVariable.woff2
+  (license: apps/desktop/shell/onboarding/fonts/INTER-OFL-LICENSE.txt).
 
   Gitleaks (https://github.com/gitleaks/gitleaks)
   Copyright (c) 2019 Zachary Rice

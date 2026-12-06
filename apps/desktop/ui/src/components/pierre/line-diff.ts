@@ -1,3 +1,5 @@
+// Copyright 2025 Pierre Computer Company (Apache-2.0); modified for Opaline.
+// See NOTICE.md and LICENSE.md in this directory.
 // Adapted from pierre (github.com/pierrecomputer/pierre, Apache-2.0): the
 // hunk shape and the word-level emphasis rules ("word-alt") follow its diffs
 // package; the line diff itself is a dependency-free Myers implementation

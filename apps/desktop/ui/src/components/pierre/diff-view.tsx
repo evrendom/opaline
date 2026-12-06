@@ -1,3 +1,5 @@
+// Copyright 2025 Pierre Computer Company (Apache-2.0); modified for Opaline.
+// See NOTICE.md and LICENSE.md in this directory.
 // Adapted from pierre (github.com/pierrecomputer/pierre, Apache-2.0): the
 // unified layout of its diffs package (DiffHunksRenderer, FileDiff), drawn in
 // the app's own idiom — tinted rows on the card, one line-number column, a
