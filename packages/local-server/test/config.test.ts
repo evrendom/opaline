@@ -54,6 +54,11 @@ describe("ClickHouse config", () => {
 			"<max_server_memory_usage>3221225472</max_server_memory_usage>",
 		);
 		expect(overlay).toContain("<mark_cache_size>268435456</mark_cache_size>");
+		expect(overlay).toContain(
+			"<uncompressed_cache_size>134217728</uncompressed_cache_size>",
+		);
+		expect(overlay).not.toContain("<background_pool_size>");
+		expect(overlay).not.toContain("<background_schedule_pool_size>");
 		expect(overlay).toMatch(
 			/<policies>\s*<s3>\s*<volumes>\s*<default>\s*<disk>default<\/disk>/u,
 		);
