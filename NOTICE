@@ -73,5 +73,11 @@ licenses. Each license's full text is kept next to the code it covers.
   SIL Open Font License, Version 1.1
   apps/desktop/shell/onboarding/fonts/InterVariable.woff2.
 
+  Gitleaks (https://github.com/gitleaks/gitleaks)
+  Copyright (c) 2019 Zachary Rice
+  MIT License
+  Secret detection rules, vendored in packages/secret-filter/vendor/gitleaks.toml
+  (license: packages/secret-filter/vendor/GITLEAKS-LICENSE).
+
 The opaline CLI's published bundle lists its own third-party code in
 apps/cli/THIRD_PARTY_NOTICES.md.

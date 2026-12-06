@@ -4,18 +4,18 @@
 	"private": true,
 	"type": "module",
 	"description": "An older copy of the CLI that the API integration and version-skew tests run against. The published CLI is cli.",
-	"license": "MIT",
+	"license": "Apache-2.0",
 	"engines": {
 		"node": ">=20"
 	},
-	"homepage": "https://opaline.so",
+	"homepage": "https://opaline.evren.so",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/opalinehq/cli.git",
+		"url": "git+https://github.com/evrendom/opaline.git",
 		"directory": "packages/cli-harness"
 	},
 	"bugs": {
-		"url": "https://github.com/opalinehq/cli/issues"
+		"url": "https://github.com/evrendom/opaline/issues"
 	},
 	"keywords": [
 		"claude",

@@ -37,4 +37,4 @@ only this cleanup. Hook handlers print nothing and always succeed.
 
 ## License
 
-[Apache 2.0](../../LICENSE)
+[Apache-2.0](LICENSE)

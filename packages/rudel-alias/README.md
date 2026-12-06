@@ -40,4 +40,4 @@ only this cleanup. Hook handlers print nothing and always succeed.
 
 ## License
 
-Copyright (c) 2026 Opaline Labs, Inc. Licensed under [MIT](LICENSE).
+[Apache-2.0](LICENSE)
