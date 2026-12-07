@@ -251,7 +251,7 @@ await writeFile(
 			version,
 			description:
 				"The self-hosted Opaline server: API, MCP, background jobs and web app, bundled for Bun",
-			license: "MIT",
+			license: "Apache-2.0",
 			type: "module",
 			main: ARTIFACT_LAYOUT.entry,
 			engines: { bun: `>=${ARTIFACT_MINIMUM_BUN}` },
@@ -261,6 +261,7 @@ await writeFile(
 	)}\n`,
 );
 await cp(join(root, "LICENSE"), join(pkg, "LICENSE"));
+await cp(join(root, "NOTICE"), join(pkg, "NOTICE"));
 for (const required of [
 	ARTIFACT_LAYOUT.entry,
 	join(ARTIFACT_LAYOUT.webDir, "index.html"),

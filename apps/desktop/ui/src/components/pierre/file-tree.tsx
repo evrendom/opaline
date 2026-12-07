@@ -1,3 +1,5 @@
+// Copyright 2025 Pierre Computer Company (Apache-2.0); modified for Opaline.
+// See NOTICE.md and LICENSE.md in this directory.
 // Adapted from pierre (github.com/pierrecomputer/pierre, Apache-2.0): the
 // tree of its trees package (FileTreeView, rowAttributes) — folded folder
 // chains, indent guides, git status — in the app's own list rows, without
