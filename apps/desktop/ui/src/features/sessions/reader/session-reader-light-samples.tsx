@@ -365,7 +365,7 @@ export function SessionReaderFallback() {
 	if (!sessionId && !searchParams.has(REPO_SESSION_PARAM))
 		return <ProductLoadingIndicator />;
 	return (
-		<div className="dashboardy-page relative flex h-full min-h-0 min-w-0 flex-1 flex-col bg-inset [--panes-top:calc(var(--stage-top)-0.125rem)] [--stage-top:--spacing(13)] [--tabs-band:--spacing(19)]">
+		<div className="dashboardy-page relative flex h-full min-h-0 min-w-0 flex-1 flex-col bg-canvas [--panes-top:calc(var(--stage-top)-0.125rem)] [--stage-top:--spacing(13)] [--tabs-band:--spacing(19)]">
 			<SessionReaderSkeleton
 				tab={readSessionReaderTab(searchParams.get(SESSION_TAB_PARAM))}
 			/>

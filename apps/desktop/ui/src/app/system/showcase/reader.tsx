@@ -224,7 +224,7 @@ function ReaderStage({
 	return (
 		<div
 			className={cn(
-				"flex min-w-0 gap-xxl bg-inset p-xl [--panes-top:0rem] [--stage-top:0rem]",
+				"flex min-w-0 gap-xxl bg-canvas p-xl [--panes-top:0rem] [--stage-top:0rem]",
 				className,
 			)}
 		>
@@ -470,7 +470,7 @@ export function ReaderGroup() {
 				source="features/sessions/reader/session-reader-light-samples.tsx"
 				where="While a session loads: the Summary tab's shape in bones."
 			>
-				<div className="h-[36rem] w-full overflow-hidden bg-inset [--panes-top:0rem] [--stage-top:0rem]">
+				<div className="h-[36rem] w-full overflow-hidden bg-canvas [--panes-top:0rem] [--stage-top:0rem]">
 					<SessionReaderSkeleton tab="summary" />
 				</div>
 			</Specimen>
