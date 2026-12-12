@@ -57,6 +57,13 @@ export type UnpricedModelIdentity = {
 
 export const MODEL_RATE_CARD_VERSION = "2026-12-12";
 
+export const GPT_62_ULTRAFAST = {
+	models: ["gpt-6.2-astra", "gpt-6.2-sol"],
+	lastPromoDate: "2027-02-28",
+	standardDate: "2027-03-01",
+	standardTimeUtc: "08:00:00",
+} as const;
+
 // Standard first-party API rates in USD per million tokens. Keep rows grouped
 // by provider and model family, with the newest effective period first.
 export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
@@ -332,7 +339,7 @@ export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
 		model: "gpt-5.6-sol",
 		displayName: "GPT-5.6 Sol",
 		match: ["^gpt-5\\.6(?:-sol)?$"],
-		effectiveFrom: "2026-11-22",
+		effectiveFrom: "2026-12-12",
 		contextBand: "base",
 		inputPerMTok: 5,
 		cacheReadPerMTok: 0.5,
@@ -342,14 +349,14 @@ export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
 		source: "https://developers.openai.com/api/docs/pricing",
 		verifiedAt: "2026-12-12",
 		notes:
-			"Standard rate restored after the August 21 promotional period ended on November 21.",
+			"Standard rate verified December 12. The exact end of the promotion is unknown; November 22–December 11 is unpriced.",
 	},
 	{
 		provider: "openai",
 		model: "gpt-5.6-sol",
 		displayName: "GPT-5.6 Sol",
 		match: ["^gpt-5\\.6(?:-sol)?$"],
-		effectiveFrom: "2026-11-22",
+		effectiveFrom: "2026-12-12",
 		contextBand: "long",
 		inputPerMTok: 10,
 		cacheReadPerMTok: 1,
@@ -359,7 +366,7 @@ export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
 		source: "https://developers.openai.com/api/docs/pricing",
 		verifiedAt: "2026-12-12",
 		notes:
-			"Standard long-context rate restored after the August 21 promotional period ended on November 21.",
+			"Standard long-context rate verified December 12. November 22–December 11 is unpriced.",
 	},
 	{
 		provider: "openai",
@@ -376,7 +383,7 @@ export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
 		outputPerMTok: 20,
 		source: "https://developers.openai.com/api/docs/pricing",
 		verifiedAt: "2026-12-12",
-		notes: "August 21 promotional rate through November 21.",
+		notes: "August 21 promotional rate confirmed at least through November 21.",
 	},
 	{
 		provider: "openai",
@@ -394,7 +401,7 @@ export const MODEL_RATE_CARD: readonly ModelRateCardEntry[] = [
 		source: "https://developers.openai.com/api/docs/pricing",
 		verifiedAt: "2026-12-12",
 		notes:
-			"August 21 promotional rate for requests above 272k input tokens through November 21.",
+			"Promotional long-context rate confirmed at least through November 21.",
 	},
 	{
 		provider: "openai",
@@ -1838,34 +1845,30 @@ export const MODEL_RATE_MODIFIERS: readonly ModelRateModifierEntry[] = [
 			notes: "Fast/Priority doubles every token class in both context bands.",
 		}),
 	),
-	...[
-		["gpt-6.2-astra", "2026-11-17"],
-		["gpt-6.2-sol", "2026-11-17"],
-	].flatMap(([model, effectiveFrom]): ModelRateModifierEntry[] => [
+	...GPT_62_ULTRAFAST.models.flatMap((model): ModelRateModifierEntry[] => [
 		{
 			provider: "openai",
-			model: String(model),
+			model,
 			dimension: "service_tier",
 			values: ["ultrafast"],
-			effectiveFrom: String(effectiveFrom),
-			effectiveTo: "2027-02-28",
+			effectiveFrom: "2026-11-17",
+			effectiveTo: GPT_62_ULTRAFAST.lastPromoDate,
 			multiplier: 3,
 			source: "https://developers.openai.com/api/docs/pricing",
 			verifiedAt: "2026-12-12",
 			notes:
-				"Promotional Ultrafast rate (3x every token class in both context bands) through February 28, 2027.",
+				"3x through February 28, 2027 Pacific time (until March 1 at 08:00 UTC).",
 		},
 		{
 			provider: "openai",
-			model: String(model),
+			model,
 			dimension: "service_tier",
 			values: ["ultrafast"],
-			effectiveFrom: "2027-03-01",
+			effectiveFrom: GPT_62_ULTRAFAST.standardDate,
 			multiplier: 6,
 			source: "https://developers.openai.com/api/docs/pricing",
 			verifiedAt: "2026-12-12",
-			notes:
-				"Standard Ultrafast rate (6x every token class in both context bands) starting March 1, 2027.",
+			notes: "6x from March 1, 2027 at midnight Pacific time (08:00 UTC).",
 		},
 	]),
 	...[

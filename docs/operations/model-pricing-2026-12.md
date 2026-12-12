@@ -13,11 +13,11 @@ Checked against first-party documentation on December 12, 2026. Rates are USD pe
 
 GPT-6.2 Astra and GPT-6.2 Sol launched on November 17, followed by GPT-6.3 Astra on December 11. All three use a 1,050,000-token context window and move the full request to the long-context band above 272,000 input tokens (2× input and cache rates, 1.5× output). Fast/Priority doubles every token class in both bands.
 
-GPT-6.2 Astra and GPT-6.2 Sol publish a promotional Ultrafast tier at 3× Standard ($24/$120 and $6/$30 in the base band) through February 28, 2027, rising to 6× starting March 1, 2027. GPT-6.3 Astra does not support Ultrafast mode, so an Ultrafast request on it stays unpriced.
+GPT-6.2 Astra and GPT-6.2 Sol use 3× Standard for Ultrafast through February 28, 2027 Pacific time. The 6× rate starts at midnight Pacific on March 1 (08:00 UTC). Requests on either side of that instant are priced separately, even on the same UTC reporting day. GPT-6.3 Astra does not support Ultrafast mode, so an Ultrafast request on it stays unpriced.
 
 ## Corrections and lifecycle boundaries
 
-- **GPT-5.6 Sol**: the August 21 promotional rate ($4/$20 base, $8/$30 long) ended on November 21; requests from November 22 onward use the restored standard rates ($5/$30 base, $10/$45 long).
+- **GPT-5.6 Sol**: OpenAI guaranteed promotional rates ($4/$20 base, $8/$30 long) at least through November 21. We verified standard rates ($5/$30 base, $10/$45 long) on December 12, not the exact transition date. Requests from November 22 through December 11 return no estimate in either band until dated evidence is available.
 - **Claude Sonnet 5.5**: Anthropic prices cache reads at 0.05× input ($0.10/MTok, matching Opus 5.5's multiplier), not $0.20/MTok.
 - **Claude Opus 4.8**: Fast mode was removed on November 30, 2026 (`effectiveTo: "2026-11-29"`).
 - **Gemini 4 Carbon and Hydrogen**: aligned effective dates with Google's release dates (Carbon announced October 28 / GA November 10; Hydrogen GA November 12). Carbon and Argon still transition from their $2/$10 introductory rate to $4/$20 on December 1.

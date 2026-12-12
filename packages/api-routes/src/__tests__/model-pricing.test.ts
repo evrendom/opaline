@@ -149,13 +149,26 @@ describe("model rate card", () => {
 		);
 	});
 
-	it("uses the August 21 Sol reduction only for requests in its promotional window", () => {
+	it("leaves GPT-5.6 Sol unpriced between the last confirmed promo and first verified standard dates", () => {
+		for (const at of ["2026-11-22T00:00:00Z", "2026-12-11T23:59:59.999Z"]) {
+			expect(resolveModelPricing("gpt-5.6-sol", { at })).toBeNull();
+			expect(
+				resolveModelPricing("gpt-5.6", {
+					at,
+					contextInputTokens: 272_001,
+					serviceTier: "fast",
+				}),
+			).toBeNull();
+		}
+	});
+
+	it("uses verified GPT-5.6 Sol rates in both context bands", () => {
 		for (const [at, input, cached, write, output] of [
 			["2026-08-20T23:59:59.999Z", 5, 0.5, 6.25, 30],
 			["2026-08-21T00:00:00.000Z", 4, 0.4, 5, 20],
 			["2026-08-21T01:00:00+02:00", 5, 0.5, 6.25, 30],
 			["2026-11-21T23:59:59.999Z", 4, 0.4, 5, 20],
-			["2026-11-22T00:00:00.000Z", 5, 0.5, 6.25, 30],
+			["2026-12-12T00:00:00.000Z", 5, 0.5, 6.25, 30],
 		] as const) {
 			for (const model of ["gpt-5.6-sol", "gpt-5.6"]) {
 				expect(resolveModelPricing(model, { at })).toMatchObject({
@@ -432,7 +445,9 @@ describe("model rate card", () => {
 			for (const [at, [input, cached, write, output]] of [
 				["2026-11-17", promoBase],
 				["2027-02-28", promoBase],
-				["2027-03-01", postBase],
+				["2027-03-01T00:00:00Z", promoBase],
+				[new Date("2027-03-01T07:59:59.999Z"), promoBase],
+				["2027-03-01T00:00:00-08:00", postBase],
 			] as const) {
 				const rates = resolveModelPricing(model, {
 					at,

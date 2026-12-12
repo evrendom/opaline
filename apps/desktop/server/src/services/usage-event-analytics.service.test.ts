@@ -16,6 +16,21 @@ import {
 } from "./usage-event-analytics.service.js";
 
 describe("usage-event analytics query contract", () => {
+	test("splits Ultrafast groups at Pacific midnight without moving the UTC reporting day", () => {
+		const grouped = buildUsageEventAnalyticsCte();
+		expect(grouped).toMatch(
+			/e\.usage_date,\s+pricing_identity,\s+service_tier_date,/u,
+		);
+		for (const sql of [grouped, buildPricedUsageEventsCte("1")]) {
+			expect(sql).toContain(
+				"e.occurred_at < toDateTime('2027-03-01 08:00:00', 'UTC')",
+			);
+			expect(sql).toContain("g.service_tier_date >= rule.3");
+			expect(sql).toContain("g.service_tier_date <= rule.4");
+			expect(sql).toContain("g.usage_date >= r.effective_from");
+		}
+	});
+
 	test("configured thread tiers are priced and keep their configured provenance flag", () => {
 		const sql = buildPricedUsageEventsCte("1");
 		expect(sql).toContain("SELECT e.*");
