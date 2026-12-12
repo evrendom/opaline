@@ -96,7 +96,7 @@ describe("model rate card", () => {
 				[10, 0.25, 12.5, 20, 50],
 			],
 			["claude-opus-5-5", "2026-09-22", "2026-09-21", [4, 0.2, 5, 8, 20]],
-			["claude-sonnet-5-5", "2026-09-28", "2026-09-27", [2, 0.2, 2.5, 4, 10]],
+			["claude-sonnet-5-5", "2026-09-28", "2026-09-27", [2, 0.1, 2.5, 4, 10]],
 		] as const) {
 			const [input, cached, write5m, write1h, output] = rates;
 			expect(resolveCanonicalModelIdentity(model)?.model).toBe(model);
@@ -149,11 +149,26 @@ describe("model rate card", () => {
 		);
 	});
 
-	it("uses the August 21 Sol reduction only for requests on or after that UTC date", () => {
+	it("leaves GPT-5.6 Sol unpriced between the last confirmed promo and first verified standard dates", () => {
+		for (const at of ["2026-11-22T00:00:00Z", "2026-12-11T23:59:59.999Z"]) {
+			expect(resolveModelPricing("gpt-5.6-sol", { at })).toBeNull();
+			expect(
+				resolveModelPricing("gpt-5.6", {
+					at,
+					contextInputTokens: 272_001,
+					serviceTier: "fast",
+				}),
+			).toBeNull();
+		}
+	});
+
+	it("uses verified GPT-5.6 Sol rates in both context bands", () => {
 		for (const [at, input, cached, write, output] of [
 			["2026-08-20T23:59:59.999Z", 5, 0.5, 6.25, 30],
 			["2026-08-21T00:00:00.000Z", 4, 0.4, 5, 20],
 			["2026-08-21T01:00:00+02:00", 5, 0.5, 6.25, 30],
+			["2026-11-21T23:59:59.999Z", 4, 0.4, 5, 20],
+			["2026-12-12T00:00:00.000Z", 5, 0.5, 6.25, 30],
 		] as const) {
 			for (const model of ["gpt-5.6-sol", "gpt-5.6"]) {
 				expect(resolveModelPricing(model, { at })).toMatchObject({
@@ -360,6 +375,136 @@ describe("model rate card", () => {
 				serviceTier: "ultrafast",
 			}),
 		).toBeNull();
+	});
+
+	it("prices GPT-6.2 Sol, 6.2 Astra and 6.3 Astra from release in every published tier", () => {
+		for (const [model, dayBefore, releasedAt, baseRates, longRates] of [
+			[
+				"gpt-6.2-sol",
+				"2026-11-16",
+				"2026-11-17",
+				[2, 0.1, 2.5, 10],
+				[4, 0.2, 5, 15],
+			],
+			[
+				"gpt-6.2-astra",
+				"2026-11-16",
+				"2026-11-17",
+				[8, 0.4, 10, 40],
+				[16, 0.8, 20, 60],
+			],
+			[
+				"gpt-6.3-astra",
+				"2026-12-10",
+				"2026-12-11",
+				[8, 0.4, 10, 40],
+				[16, 0.8, 20, 60],
+			],
+		] as const) {
+			expect(resolveCanonicalModelIdentity(model)?.model).toBe(model);
+			expect(resolveModelPricing(model, { at: dayBefore })).toBeNull();
+
+			for (const [contextInputTokens, rates] of [
+				[272_000, baseRates],
+				[272_001, longRates],
+			] as const) {
+				const [input, cached, write, output] = rates;
+				expect(
+					resolveModelPricing(model, {
+						at: releasedAt,
+						contextInputTokens,
+					}),
+				).toMatchObject({
+					inputPerMTok: input,
+					cacheReadPerMTok: cached,
+					cacheWrite5mPerMTok: write,
+					outputPerMTok: output,
+				});
+				for (const serviceTier of ["fast", "priority"]) {
+					expect(
+						resolveModelPricing(model, {
+							at: releasedAt,
+							contextInputTokens,
+							serviceTier,
+						}),
+					).toMatchObject({
+						inputPerMTok: input * 2,
+						cacheReadPerMTok: cached * 2,
+						cacheWrite5mPerMTok: write * 2,
+						outputPerMTok: output * 2,
+					});
+				}
+			}
+		}
+
+		// GPT-6.2 Astra and Sol Ultrafast: 3x promo through Feb 28, 2027, 6x from Mar 1.
+		for (const [model, promoBase, postBase] of [
+			["gpt-6.2-astra", [24, 1.2, 30, 120], [48, 2.4, 60, 240]],
+			["gpt-6.2-sol", [6, 0.3, 7.5, 30], [12, 0.6, 15, 60]],
+		] as const) {
+			for (const [at, [input, cached, write, output]] of [
+				["2026-11-17", promoBase],
+				["2027-02-28", promoBase],
+				["2027-03-01T00:00:00Z", promoBase],
+				[new Date("2027-03-01T07:59:59.999Z"), promoBase],
+				["2027-03-01T00:00:00-08:00", postBase],
+			] as const) {
+				const rates = resolveModelPricing(model, {
+					at,
+					contextInputTokens: 272_000,
+					serviceTier: "ultrafast",
+				});
+				expect(rates?.inputPerMTok).toBeCloseTo(input);
+				expect(rates?.cacheReadPerMTok).toBeCloseTo(cached);
+				expect(rates?.cacheWrite5mPerMTok).toBeCloseTo(write);
+				expect(rates?.outputPerMTok).toBeCloseTo(output);
+			}
+		}
+
+		// GPT-6.3 Astra does not support Ultrafast mode.
+		expect(
+			resolveModelPricing("gpt-6.3-astra", {
+				at: "2026-12-11",
+				serviceTier: "ultrafast",
+			}),
+		).toBeNull();
+	});
+
+	it("prices Gemini 4 Carbon, Hydrogen and Neon from their published release dates", () => {
+		expect(
+			resolveModelPricing("gemini-4-carbon", { at: "2026-10-27" }),
+		).toBeNull();
+		expect(
+			resolveModelPricing("gemini-4-carbon", { at: "2026-10-28" }),
+		).toMatchObject({
+			inputPerMTok: 2,
+			cacheReadPerMTok: 0.1,
+			outputPerMTok: 10,
+		});
+		expect(
+			resolveModelPricing("gemini-4-carbon", { at: "2026-12-01" }),
+		).toMatchObject({
+			inputPerMTok: 4,
+			cacheReadPerMTok: 0.2,
+			outputPerMTok: 20,
+		});
+		expect(
+			resolveModelPricing("gemini-4-hydrogen", { at: "2026-11-11" }),
+		).toBeNull();
+		expect(
+			resolveModelPricing("gemini-4-hydrogen", { at: "2026-11-12" }),
+		).toMatchObject({
+			inputPerMTok: 1.5,
+			cacheReadPerMTok: 0.075,
+			outputPerMTok: 7.5,
+		});
+		expect(
+			resolveModelPricing("gemini-4-neon-xhigh", { at: "2026-11-18" }),
+		).toMatchObject({
+			inputPerMTok: 3,
+			cacheReadPerMTok: 0.15,
+			outputPerMTok: 15,
+		});
 	});
 
 	it("prices Claude Fable 5.2 and Mythos 5.2 from release", () => {
@@ -721,6 +866,8 @@ describe("model rate card", () => {
 			["claude-opus-4-7", "2026-07-24", "inferenceSpeed", "fast", null],
 			["claude-opus-4-8", "2026-06-14", "inferenceSpeed", "fast", null],
 			["claude-opus-4-8", "2026-06-15", "inferenceSpeed", "fast", 10],
+			["claude-opus-4-8", "2026-11-29", "inferenceSpeed", "fast", 10],
+			["claude-opus-4-8", "2026-11-30", "inferenceSpeed", "fast", null],
 		] as const;
 
 		for (const [model, at, dimension, value, expectedInputRate] of cases) {

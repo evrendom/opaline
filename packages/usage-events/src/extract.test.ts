@@ -555,7 +555,7 @@ describe("Claude usage-event extraction", () => {
 
 		expect(result.events).toEqual([]);
 		expect(result.receipt.eventCount).toBe(0);
-		expect(result.receipt.modelRateCardVersion).toBe("2026-11-21");
+		expect(result.receipt.modelRateCardVersion).toBe("2026-12-12");
 		expect(result.receipt.checksum).toBe(
 			"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
 		);
@@ -1047,8 +1047,15 @@ describe("Claude usage iterations", () => {
 });
 
 describe("Codex usage-event extraction", () => {
-	test("GPT-6 Sol, Luna and 6.1 Sol retain their canonical priced identities", () => {
-		for (const model of ["gpt-6-sol", "gpt-6-luna", "gpt-6.1-sol"]) {
+	test("GPT-6 Sol, Luna, 6.1, 6.2 and 6.3 models retain their canonical priced identities", () => {
+		for (const model of [
+			"gpt-6-sol",
+			"gpt-6-luna",
+			"gpt-6.1-sol",
+			"gpt-6.2-sol",
+			"gpt-6.2-astra",
+			"gpt-6.3-astra",
+		]) {
 			const event = onlyEvent(
 				extractCodex([
 					turnContext(model),

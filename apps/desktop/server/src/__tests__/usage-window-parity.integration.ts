@@ -59,6 +59,7 @@ const at = (offsetMs: number) =>
 		.replace("Z", "");
 const dayOf = (offsetMs: number) => at(offsetMs).slice(0, 10);
 const windowDate = dayOf(0);
+const codexModel = "gpt-6-astra";
 
 interface SessionSeed {
 	readonly id: string;
@@ -211,7 +212,7 @@ beforeAll(async () => {
 			const parent = sessions.find((seed) => seed.id === parentSessionId);
 			return buildNativeSessionLineageRow({
 				childIngestedAt: new Date(`${at(child?.offsetMs ?? 0)}Z`),
-				childModel: "gpt-5.6-sol",
+				childModel: codexModel,
 				childSessionDate: new Date(`${at(child?.offsetMs ?? 0)}Z`),
 				childSessionId,
 				countable: true,
@@ -648,7 +649,7 @@ function sessionRow(
 		last_interaction_date: sessionDate,
 		long_pauses: 0,
 		median_period_sec: 1,
-		model_used: source === "codex" ? "gpt-5.6-sol" : "claude-sonnet-4-5",
+		model_used: source === "codex" ? codexModel : "claude-sonnet-4-5",
 		normal_responses: 1,
 		organization_id: orgId,
 		output_tokens: "0",
@@ -712,13 +713,13 @@ function usageRows(
 		output_tokens: "500",
 		parent_lineage_id: "",
 		quality_flags: [],
-		raw_model: source === "codex" ? "gpt-5.6-sol" : "claude-sonnet-4-5",
+		raw_model: source === "codex" ? codexModel : "claude-sonnet-4-5",
 		reasoning_output_tokens: "0",
 		receipt_checksum: "0".repeat(64),
 		receipt_event_count: 0,
 		receipt_is_complete: 0,
 		record_kind: "event",
-		resolved_model: source === "codex" ? "gpt-5.6-sol" : "claude-sonnet-4-5",
+		resolved_model: source === "codex" ? codexModel : "claude-sonnet-4-5",
 		service_tier: "standard",
 		session_id: sessionId,
 		source,

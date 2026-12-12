@@ -1,4 +1,5 @@
 import {
+	GPT_62_ULTRAFAST,
 	MODEL_LONG_CONTEXT_THRESHOLD_TOKENS,
 	MODEL_RATE_CARD,
 	MODEL_RATE_CARD_VERSION,
@@ -103,19 +104,23 @@ export function resolveCanonicalModelIdentity(
 	return suffixed?.provider === "anthropic" ? suffixed : null;
 }
 
-function normalizeDate(at: Date | string) {
-	if (at instanceof Date) {
-		return Number.isNaN(at.getTime()) ? null : at.toISOString().slice(0, 10);
-	}
+const ultrafastCutover = Date.parse(
+	`${GPT_62_ULTRAFAST.standardDate}T${GPT_62_ULTRAFAST.standardTimeUtc}Z`,
+);
 
-	if (typeof at === "string") {
-		const parsed = new Date(at);
-		return Number.isNaN(parsed.getTime())
-			? null
-			: parsed.toISOString().slice(0, 10);
-	}
+function hasUltrafastPromo(model: string) {
+	return GPT_62_ULTRAFAST.models.some((id) => id === model);
+}
 
-	return null;
+export function buildServiceTierDateSql(
+	timestampExpr: string,
+	dateExpr: string,
+	modelExpr: string,
+	tierExpr: string,
+) {
+	const { models, lastPromoDate, standardDate, standardTimeUtc } =
+		GPT_62_ULTRAFAST;
+	return `if(${dateExpr} = toDate('${standardDate}') AND ${timestampExpr} < toDateTime('${standardDate} ${standardTimeUtc}', 'UTC') AND lowerUTF8(trimBoth(${tierExpr})) = 'ultrafast' AND lowerUTF8(trimBoth(${modelExpr})) IN (${models.map((model) => `'${model}'`).join(", ")}), toDate('${lastPromoDate}'), ${dateExpr})`;
 }
 
 function isEffectiveOn(entry: ModelRateCardEntry, date: string) {
@@ -147,7 +152,8 @@ function isBaseDimensionValue(
 
 function resolveModifierMultiplier(
 	entry: ModelRateCardEntry,
-	date: string,
+	usageDate: string,
+	timestamp: number,
 	options: ResolveModelPricingOptions,
 ): number | null {
 	const modelProvider = normalizePricingDimension(options.modelProvider);
@@ -165,6 +171,14 @@ function resolveModifierMultiplier(
 	for (const [dimension, rawValue] of dimensions) {
 		const value = normalizePricingDimension(rawValue);
 		if (isBaseDimensionValue(entry.provider, dimension, value)) continue;
+		const date =
+			dimension === "service_tier" &&
+			value === "ultrafast" &&
+			usageDate === GPT_62_ULTRAFAST.standardDate &&
+			timestamp < ultrafastCutover &&
+			hasUltrafastPromo(entry.model)
+				? GPT_62_ULTRAFAST.lastPromoDate
+				: usageDate;
 		const rule = MODEL_RATE_MODIFIERS.find(
 			(candidate) =>
 				candidate.provider === entry.provider &&
@@ -188,11 +202,10 @@ export function resolveModelPricing(
 	options: ResolveModelPricingOptions,
 ): ModelRateCardEntry | null {
 	const normalizedModel = normalizeModelId(model);
-	const date = normalizeDate(options.at);
-
-	if (!normalizedModel || date === null) {
+	const at = typeof options.at === "string" ? new Date(options.at) : options.at;
+	if (!normalizedModel || !(at instanceof Date) || Number.isNaN(at.getTime()))
 		return null;
-	}
+	const date = at.toISOString().slice(0, 10);
 
 	const canonicalModel = findCanonicalModelIdentity(normalizedModel)?.model;
 	const contextBand =
@@ -225,7 +238,12 @@ export function resolveModelPricing(
 		return resolveModelPricing(model, { ...options, contextBand: "base" });
 	}
 	if (matchedEntry === null) return null;
-	const multiplier = resolveModifierMultiplier(matchedEntry, date, options);
+	const multiplier = resolveModifierMultiplier(
+		matchedEntry,
+		date,
+		at.getTime(),
+		options,
+	);
 	if (multiplier === null) return null;
 	if (multiplier === 1) return matchedEntry;
 
@@ -353,12 +371,23 @@ function buildDimensionMultiplierSql({
 		) {
 			continue;
 		}
+		const modifierDate =
+			dimension === "service_tier" &&
+			hasUltrafastPromo(entry.model) &&
+			modifier.values.includes("ultrafast")
+				? buildServiceTierDateSql(
+						dateExpr,
+						`toDate(${dateExpr})`,
+						`'${entry.model}'`,
+						valueExpr,
+					)
+				: `toDate(${dateExpr})`;
 		const dateConditions = [
-			`toDate(${dateExpr}) >= toDate('${modifier.effectiveFrom}')`,
+			`${modifierDate} >= toDate('${modifier.effectiveFrom}')`,
 		];
 		if (modifier.effectiveTo !== undefined) {
 			dateConditions.push(
-				`toDate(${dateExpr}) <= toDate('${modifier.effectiveTo}')`,
+				`${modifierDate} <= toDate('${modifier.effectiveTo}')`,
 			);
 		}
 		clauses.push(

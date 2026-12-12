@@ -17,6 +17,7 @@ import {
 } from "./analytics-tenant.js";
 import {
 	buildEstimatedCostSql,
+	buildServiceTierDateSql,
 	getLongContextThresholdTokens,
 	getModelPricingCatalog,
 	getModelPricingModifierCatalog,
@@ -32,6 +33,12 @@ const SESSION_ANALYTICS_TABLE = "rudel.session_analytics";
 const READY_TTL_MS = 60_000;
 const DEGRADED_TTL_MS = 5_000;
 const OPEN_ENDED_DATE = "2299-12-31";
+const SERVICE_TIER_DATE_SQL = buildServiceTierDateSql(
+	"e.occurred_at",
+	"e.usage_date",
+	"pricing_identity",
+	"e.service_tier",
+);
 // A development Cloud service can idle and take several seconds to wake. Keep
 // the SQL execution limit short, but allow that connection setup to complete.
 const PROBE_TIMEOUT_MS =
@@ -307,6 +314,8 @@ function buildModifierDimensionSql(
 			].join(", ")})`,
 	);
 	const multipliers = rules.map((rule) => String(rule.multiplier));
+	const ruleDate =
+		dimension === "service_tier" ? "g.service_tier_date" : "g.usage_date";
 
 	return `if(
 		${value} IN ${baseValues},
@@ -316,8 +325,8 @@ function buildModifierDimensionSql(
 			arrayFirstIndex(
 				rule -> g.pricing_model = rule.1
 					AND has(rule.2, ${value})
-					AND g.usage_date >= rule.3
-					AND g.usage_date <= rule.4
+					AND ${ruleDate} >= rule.3
+					AND ${ruleDate} <= rule.4
 					AND (rule.5 = '' OR rule.5 = r.context_band),
 				CAST(${sqlArray(conditions)}, 'Array(Tuple(String, Array(String), Date, Date, String))')
 			)
@@ -550,6 +559,7 @@ export function buildPricedUsageEventsCte(filters: string): string {
 	return `
 		analysis_usage_candidates AS (
 			SELECT e.*, if(e.model_status = 'unresolved', e.raw_model, e.resolved_model) AS pricing_identity,
+				${SERVICE_TIER_DATE_SQL} AS service_tier_date,
 				if(e.context_input_tokens > ${EVENT_LONG_CONTEXT_THRESHOLD_SQL}, 'long', 'base') AS context_band,
 				toUInt8(${PRICEABLE_EVENT_SQL}) AS is_priceable,
 				e.uncached_input_tokens AS group_uncached_input_tokens,
@@ -666,6 +676,7 @@ function buildPricingCandidatesSelect(
 				e.record_kind,
 				e.usage_date,${keys.map((key) => `\n\t\t\t\te.${key},`).join("")}
 				if(e.model_status = 'unresolved', e.raw_model, e.resolved_model) AS pricing_identity,
+				${SERVICE_TIER_DATE_SQL} AS service_tier_date,
 				e.model_provider,
 				e.service_tier,
 				e.inference_speed,
@@ -693,6 +704,7 @@ function buildPricingCandidatesSelect(
 				e.record_kind,
 				e.usage_date,
 				pricing_identity,
+				service_tier_date,
 				e.model_provider,
 				e.service_tier,
 				e.inference_speed,

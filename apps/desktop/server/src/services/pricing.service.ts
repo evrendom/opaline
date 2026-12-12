@@ -1,5 +1,6 @@
 export {
 	buildEstimatedCostSql,
+	buildServiceTierDateSql,
 	calculateEstimatedCost,
 	ESTIMATED_PRICING_MODE,
 	getLongContextThresholdTokens,

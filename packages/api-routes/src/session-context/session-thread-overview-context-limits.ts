@@ -19,7 +19,7 @@ const GEMINI_4_MODEL_PATTERN =
 /** Gemini 2.5 and 3.x Pro and Flash take 1,048,576 input tokens. */
 const GEMINI_LEGACY_MODEL_PATTERN = /^(?:models\/)?gemini-(?:2\.5|3(?:\.\d)?)-/;
 const GPT_6_MODEL_PATTERN =
-	/^(?:gpt-6-(?:astra|sol|luna)|gpt-6\.1-(?:sol|terra))$/;
+	/^(?:gpt-6-(?:astra|sol|luna)|gpt-6\.1-(?:sol|terra)|gpt-6\.2-(?:astra|sol)|gpt-6\.3-astra)$/;
 
 function hasPrefix(model: string, prefixes: readonly string[]) {
 	return prefixes.some((prefix) => model.startsWith(prefix));
