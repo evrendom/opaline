@@ -97,6 +97,9 @@ describe("buildSessionOverviewCallSeries", () => {
 			"gpt-6-luna",
 			"gpt-6.1-sol",
 			"gpt-6.1-terra",
+			"gpt-6.2-sol",
+			"gpt-6.2-astra",
+			"gpt-6.3-astra",
 		]) {
 			const rows = [createRow({ index: 0, xEndRatio: 1, xStartRatio: 0 })];
 			const series = buildSessionOverviewCallSeries(rows, () => [
